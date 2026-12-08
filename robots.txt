@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /pedir.html
+Disallow: /mi-menu.html
+Sitemap: https://exoticacai.github.io/sitemap.xml
