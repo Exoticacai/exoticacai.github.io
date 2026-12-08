@@ -11,50 +11,64 @@
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/page.css">
+<link rel="stylesheet" href="/css/base.css"><link rel="stylesheet" href="/css/page.css"><link rel="stylesheet" href="/css/info.css">
 </head>
 <body class="pg">
 <header class="pbar"><div class="wrap pbar-in"><a class="back" href="/">← Menú de la semana</a><a class="btn btn-verde" href="/pedir.html" data-ev="cta_pedir_info">Pedir mi plan</a></div></header>
-<section class="cabeza"><div class="wrap"><p class="eyebrow" style="color:var(--hoja-claro)">Info y +</p><h1>Todo lo que necesitas saber antes de pedir.</h1><p>Un solo plan, sin letra chica. Mira el precio, cómo lo recibes y cómo cancelar.</p></div></section>
-
-<section class="sec"><div class="wrap">
-  <div class="cd plan" id="plan"><p class="hint">Cargando…</p></div>
+<section class="cabeza"><div class="wrap">
+  <p class="eyebrow" style="color:var(--hoja-claro)">Info y +</p>
+  <h1>Tu plan, <em>clarito.</em></h1>
+  <p>Toca las tarjetas y descubre todo en segundos.</p>
+  <div class="stats" id="stats"></div>
 </div></section>
 
-<section class="sec" style="padding-top:0"><div class="wrap">
-  <div class="cd" id="prueba"></div>
+<nav class="ancla" aria-label="Secciones"><div class="wrap"><a href="#recibe">Cómo lo recibes</a><a href="#incluye">Incluye</a><a href="#calendario">Tus días</a><a href="#control">Tu control</a><a href="#pasos">Cómo funciona</a><a href="#faq">Preguntas</a><a href="#local">Local</a></div></nav>
+
+<section class="sec" id="recibe"><div class="wrap">
+  <p class="eyebrow">Paso 1</p><h2>¿Cómo quieres recibirlo?</h2>
+  <div class="seg-ctl" id="modos" role="tablist" aria-label="Modalidad"></div>
+  <div class="cd modo-panel rv" id="modo-panel"></div>
 </div></section>
 
-<section class="sec" style="background:var(--blanco)"><div class="wrap">
-  <p class="eyebrow">Cómo lo recibes</p><h2>En el local, para retirar o a domicilio.</h2>
-  <p class="sub">Eliges una vez cómo recibirlo. Si tienes una emergencia, puedes cambiarlo para un día desde Mi menú.</p>
-  <div class="grid3" id="mods"></div>
-  <div class="cd" id="delivery" style="margin-top:16px"></div>
+<section class="sec alt" id="incluye"><div class="wrap">
+  <p class="eyebrow">Un solo plan</p><h2>Todo incluido.</h2>
+  <div class="bento" id="bento"></div>
 </div></section>
 
-<section class="sec"><div class="wrap">
-  <p class="eyebrow">Cómo funciona</p><h2>Cuatro pasos.</h2>
-  <ol class="pasos" style="margin-top:18px">
-    <li><div><b>Mira el menú de la semana</b><span>Está abierto en la página principal. Ves el plato de cada día y sus ingredientes.</span></div></li>
-    <li><div><b>Arma tu pedido</b><span>Plan mensual o un día de prueba, y cómo lo recibes.</span></div></li>
-    <li><div><b>Al final, quita lo que no quieras</b><span>Marcas los ingredientes que no quieres, día por día.</span></div></li>
-    <li><div><b>Paga y listo</b><span>Por transferencia o con link de pago con tarjeta. Entras a Mi menú con tu WhatsApp y tu PIN.</span></div></li>
-  </ol>
+<section class="sec" id="calendario"><div class="wrap">
+  <p class="eyebrow">De un vistazo</p><h2>Tus 20 almuerzos.</h2>
+  <p class="sub">Cuatro semanas, de lunes a viernes. Toca un día para ver cómo se mueve.</p>
+  <div class="cd cal rv" id="cal"></div>
 </div></section>
 
-<section class="sec" style="background:var(--blanco)"><div class="wrap">
-  <p class="eyebrow">Preguntas frecuentes</p><h2>Lo que más preguntan.</h2>
-  <div class="faq" id="faq" style="margin-top:18px"></div>
+<section class="sec alt" id="control"><div class="wrap">
+  <p class="eyebrow">Sin ataduras</p><h2>Tú tienes el control.</h2>
+  <p class="sub">Toca una tarjeta para darle la vuelta.</p>
+  <div class="flips" id="flips"></div>
 </div></section>
 
-<section class="sec"><div class="wrap">
+<section class="sec" id="pasos"><div class="wrap">
+  <p class="eyebrow">Así de simple</p><h2>Cómo funciona.</h2>
+  <div class="stepper" id="stepper"></div>
+</div></section>
+
+<section class="sec alt" id="faq"><div class="wrap">
+  <p class="eyebrow">Dudas rápidas</p><h2>Pregúntanos.</h2>
+  <div class="qchips" id="qchips" role="tablist"></div>
+  <div class="burbuja" id="burbuja" aria-live="polite"></div>
+</div></section>
+
+<section class="sec" id="local"><div class="wrap">
   <p class="eyebrow">Nuestro local</p><h2>Ven a conocernos.</h2>
-  <p class="sub" id="local"></p>
-  <div class="fotos"><img src="/assets/img/local/local-ambiente.jpg" alt="Ensalada fresca en el local de Exotic Açaí" loading="lazy"><img src="/assets/img/local/ensalada-verde.jpg" alt="Ensalada verde servida en plato de cerámica" loading="lazy"></div>
+  <div class="local-grid">
+    <div class="fotos"><img src="/assets/img/local/local-ambiente.jpg" alt="Ensalada fresca en el local de Exotic Açaí" loading="lazy"><img src="/assets/img/local/ensalada-verde.jpg" alt="Ensalada verde servida en plato de cerámica" loading="lazy"></div>
+    <div class="cd local-card" id="local-card"></div>
+  </div>
 </div></section>
 
 <section class="cta-final"><div class="wrap"><h2>¿Listo para tu plan?</h2><a class="btn btn-verde" href="/pedir.html" data-ev="cta_pedir_info2">Pedir mi plan</a></div></section>
 <footer class="pie"><div class="wrap"><div class="marca"><img src="/assets/img/logo.webp" width="38" height="38" alt=""><span>Exotic Açaí<small>Comida tropical</small></span></div><p id="pie-dir"></p><p><a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a> · <a href="/mi-menu.html">Mi menú</a></p></div></footer>
+<div class="barra-fija" id="barra"></div>
 <script src="/js/app.js"></script><script src="/js/info.js"></script>
 </body>
 </html>

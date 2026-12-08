@@ -25,11 +25,13 @@
 </header>
 <main class="hscreen">
   <section class="intro">
-    <p class="eyebrow">Almuerzos saludables · Ambato</p>
-    <h1>Tu almuerzo del mes, listo cada día.</h1>
-    <p class="precio" id="precio">&nbsp;</p>
+    <p class="eyebrow"><i class="pulso"></i>Almuerzos saludables · Ambato</p>
+    <h1>Tu almuerzo del mes, <em>listo cada día.</em></h1>
+    <div class="pcard" id="precio" aria-live="polite"></div>
+    <ul class="perks" id="perks" aria-label="Qué incluye"></ul>
   </section>
   <section class="menu" aria-label="Menú de la semana">
+    <div class="menu-h"><span>Menú de la semana</span><span class="hint2">Desliza o toca un día</span></div>
     <div class="dias" id="dias" role="tablist" aria-label="Día del menú"></div>
     <article class="plato" id="plato" aria-live="polite"></article>
   </section>
