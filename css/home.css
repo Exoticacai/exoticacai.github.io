@@ -1,8 +1,10 @@
 /* Landing de una sola pantalla: marca arriba, menú de la semana en fotos, dos botones */
 html { height: 100%; overflow: hidden; }
-body.home { height: 100dvh; overflow: hidden; color: var(--crema); background: var(--acai-900); position: relative; }
+body.home { height: 100dvh; overflow: hidden; color: var(--crema); background: linear-gradient(rgba(40,25,58,.72), rgba(40,25,58,.72)), #28193A url(/assets/img/arte/patron.webp) 0 0 / 360px; position: relative; }
 body.home::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 70% at 100% 0%, rgba(92,71,133,.55), transparent 60%), radial-gradient(70% 60% at 0% 100%, rgba(71,113,41,.22), transparent 60%); pointer-events: none; }
-.hojas { display: none; }
+.hojas { position: absolute; pointer-events: none; z-index: 0; background-repeat: no-repeat; background-size: contain; }
+.hojas.h1 { background-image: url(/assets/img/arte/hojas-sup.webp); width: min(52vw, 230px); aspect-ratio: 740 / 620; right: -6px; top: -6px; transform: scaleX(-1); opacity: .9; }
+.hojas.h2 { display: none; background-image: url(/assets/img/arte/hojas-inf.webp); width: 300px; aspect-ratio: 434 / 654; left: -40px; bottom: -60px; transform: scaleX(-1); opacity: .55; }
 .hscreen { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; gap: 10px; padding: max(14px, env(safe-area-inset-top)) var(--gut) max(14px, env(safe-area-inset-bottom)); width: min(1180px, 100%); margin-inline: auto; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--crema); flex: none; align-self: flex-start; }
 .brand img { width: 38px; height: 38px; border-radius: 50%; }
@@ -52,6 +54,7 @@ body.home::before { content: ""; position: absolute; inset: 0; background: radia
 
 @media (min-width: 900px) {
   :root { --gut: 40px; }
+  .hojas.h1 { width: 380px; right: 0; top: 0; }
   .hscreen { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); grid-template-rows: auto 1fr auto; gap: 0 64px; padding-top: 28px; padding-bottom: 32px; }
   .brand { grid-column: 1 / -1; } .brand img { width: 46px; height: 46px; } .brand span { font-size: 2.1rem; }
   .intro { grid-column: 1; grid-row: 2; align-self: center; }

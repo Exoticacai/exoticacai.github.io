@@ -2,7 +2,9 @@
 html { scroll-padding-top: 118px; }
 .cabeza h1 em { font-style: normal; color: var(--hoja-claro); }
 .cabeza { padding: 32px 0 44px; position: relative; overflow: hidden; }
-.cabeza::after { content: ""; position: absolute; right: -70px; top: -50px; width: 260px; height: 260px; background: url(/assets/img/hojas.svg) no-repeat center / contain; opacity: .35; transform: scaleX(-1) rotate(90deg); pointer-events: none; }
+.cabeza { background: linear-gradient(rgba(40,25,58,.7), rgba(40,25,58,.7)), #28193A url(/assets/img/arte/patron.webp) 0 0 / 340px; }
+.cabeza::after { content: ""; position: absolute; right: 0; top: 0; width: min(46vw, 260px); aspect-ratio: 740 / 620; background: url(/assets/img/arte/hojas-sup.webp) no-repeat center / contain; transform: scaleX(-1); pointer-events: none; }
+@media (min-width: 760px) { .cabeza::after { width: 340px; } }
 .stats { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; position: relative; z-index: 1; }
 .st { flex: 1 1 96px; max-width: 170px; padding: 12px 14px; border-radius: 18px; background: rgba(251,243,238,.1); border: 1px solid rgba(251,243,238,.2); backdrop-filter: blur(6px); }
 .st b { display: block; font: 800 2rem/1 var(--f-display); color: var(--crema); letter-spacing: -.02em; }
@@ -143,3 +145,12 @@ body.pg { padding-bottom: 0; } .pie { padding-bottom: 90px; }
   .week { grid-template-columns: repeat(5, 1fr); } .wk, .wk:first-child { grid-column: auto; aspect-ratio: 3 / 4; }
   .vs { grid-template-columns: 1.1fr 1fr; align-items: center; } .team { grid-template-columns: 1fr 1fr; } .testi { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Arte de marca (ilustraciones generadas) */
+#equipo { position: relative; overflow: hidden; }
+#equipo::before { content: ""; position: absolute; right: 0; bottom: 0; width: min(120%, 900px); aspect-ratio: 1200 / 671; background: url(/assets/img/arte/rama-crema.webp) no-repeat right bottom / contain; mix-blend-mode: multiply; opacity: .6; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 78% 55%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 60% 70% at 78% 55%, #000 30%, transparent 75%); }
+#equipo .wrap { position: relative; z-index: 1; }
+.cta-final { position: relative; overflow: hidden; background: linear-gradient(rgba(40,25,58,.7), rgba(40,25,58,.7)), #28193A url(/assets/img/arte/patron.webp) 0 0 / 340px; }
+.cta-final::before { content: ""; position: absolute; right: -30px; bottom: -40px; width: 240px; aspect-ratio: 434 / 654; background: url(/assets/img/arte/hojas-inf.webp) no-repeat center / contain; opacity: .9; pointer-events: none; }
+.cta-final .wrap { position: relative; z-index: 1; }
+@media (min-width: 760px) { .cta-final::before { width: 380px; right: 4%; } }
