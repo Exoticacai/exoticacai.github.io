@@ -54,7 +54,9 @@
     usuario_existe: 'Ese usuario ya existe.',
     ultimo_admin: 'Debe quedar al menos un administrador activo.',
     foto_invalida: 'La foto no es válida o pesa demasiado.',
-    dia_no_laborable: 'Ese día es feriado o fin de semana.'
+    dia_no_laborable: 'Ese día es feriado o fin de semana.',
+    fecha_futura: 'La fecha no puede ser futura.',
+    nombre_requerido: 'Escribe un nombre o descripción.'
   };
   EA.msg = (e) => MSG[(e && e.code) || e] || 'Algo salió mal. Inténtalo de nuevo o escríbenos por WhatsApp.';
 
@@ -72,7 +74,7 @@
   EA.fecha = (iso) => { const d = EA.D(iso); return EA.DIAS[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + MES[d.getMonth()]; };
   EA.fechaLarga = (iso) => { const d = EA.D(iso); return EA.DIAS[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' de ' + MESL[d.getMonth()]; };
   EA.fechaCorta = (iso) => { const d = EA.D(iso); return d.getDate() + ' de ' + MESL[d.getMonth()]; };
-  EA.money = (n, forzar) => { n = Number(n || 0); const ent = Math.abs(n - Math.round(n)) < 0.005 && !forzar; return '$' + (ent ? String(Math.round(n)) : n.toFixed(2).replace('.', ',')); };
+  EA.money = (n, forzar) => { n = Number(n || 0); if (n < 0) return '-' + EA.money(-n, forzar); const ent = Math.abs(n - Math.round(n)) < 0.005 && !forzar; return '$' + (ent ? String(Math.round(n)) : n.toFixed(2).replace('.', ',')); };
   EA.km = (a, b, c, d) => { const r = Math.PI / 180, s = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2; return Math.round(2 * 6371 * Math.asin(Math.sqrt(s)) * 100) / 100; };
   /* costo del delivery según la distancia (el servidor lo recalcula; esto es solo la vista previa) */
   EA.delivery = (cfg, lat, lng) => {
@@ -105,6 +107,9 @@
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     funnel: '<path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z"/>', receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 6v2M12 16v2"/>',
+    coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>', search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>', copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>', printer: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>', calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
     star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>'
   };
   EA.icon = (n, c) => '<svg class="ic ' + (c || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
