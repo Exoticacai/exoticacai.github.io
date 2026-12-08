@@ -12,7 +12,7 @@
   let auto = !reduce, hoyStr = '';
   const FOTO = (d) => esc(d.foto || '/assets/img/logo.webp');
   function pintaPrecio(c) {
-    $('#precio').innerHTML = 'Plan mensual de ' + c.almuerzos_plan + ' almuerzos, lunes a viernes · desde ' + money(c.precio_actual) + ' · IVA incluido · <a href="/mi-menu.html">Mi menú</a>';
+    $('#precio').innerHTML = 'Plan mensual de ' + c.almuerzos_plan + ' almuerzos, lunes a viernes · desde ' + money(c.precio_actual) + ' · IVA incluido · <a href="/mi-menu.html">Mi menú</a> · <a class="by33r" href="https://33rec.github.io/?utm_source=exotic-acai" target="_blank" rel="noopener" style="--by33r-color:#82AB5F"><span>powered by</span> <b>33r</b></a>';
   }
   function pintaDias(hoy) {
     $('#dias').innerHTML = dias.map((d, i) => '<button class="dia" role="tab" aria-selected="' + (i === sel) + '" data-i="' + i + '" aria-label="' + esc(fecha(d.fecha) + ': ' + d.nombre) + '"><img src="' + FOTO(d) + '" alt="" loading="lazy"><span>' + esc(fecha(d.fecha)) + (d.fecha === hoy ? ' · hoy' : '') + '</span></button>').join('');

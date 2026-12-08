@@ -70,3 +70,6 @@ body.home::before { content: ""; position: absolute; inset: 0; background: radia
 }
 @media (max-height: 640px) and (max-width: 899px) { .intro h1 { font-size: 1.2rem; } .brand span { font-size: 1.4rem; } .dia img { height: 40px; } .mini-info { display: none; } }
 @media (prefers-reduced-motion: reduce) { .intro > *, .brand { animation: none !important; } }
+
+.mini-info .by33r { font-size: inherit; vertical-align: baseline; }
+.mini-info .by33r b { font-size: 1.15em; }

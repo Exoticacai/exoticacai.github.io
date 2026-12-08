@@ -147,9 +147,15 @@ body.pg { padding-bottom: 0; } .pie { padding-bottom: 90px; }
 }
 
 /* Arte de marca (ilustraciones generadas) */
-#equipo { position: relative; overflow: hidden; }
-#equipo::before { content: ""; position: absolute; right: 0; bottom: 0; width: min(120%, 900px); aspect-ratio: 1200 / 671; background: url(/assets/img/arte/rama-crema.webp) no-repeat right bottom / contain; mix-blend-mode: multiply; opacity: .6; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 78% 55%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 60% 70% at 78% 55%, #000 30%, transparent 75%); }
-#equipo .wrap { position: relative; z-index: 1; }
+/* Ramas decorativas en las secciones */
+.rm { position: relative; overflow: hidden; }
+.rm::before { content: ""; position: absolute; width: min(120%, 820px); aspect-ratio: 1200 / 671; background: url(/assets/img/arte/rama-crema.webp) no-repeat center / contain; mix-blend-mode: multiply; opacity: .55; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 78% 55%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 60% 70% at 78% 55%, #000 30%, transparent 75%); }
+.rm > .wrap { position: relative; z-index: 1; }
+.rm-rt::before { right: 0; top: 0; }
+.rm-rb::before { right: 0; bottom: 0; }
+.rm-lt::before { left: 0; top: 0; transform: scaleX(-1); }
+.rm-lb::before { left: 0; bottom: 0; transform: scaleX(-1); }
+@media (max-width: 759px) { .rm::before { width: 110%; opacity: .45; } }
 .cta-final { position: relative; overflow: hidden; background: linear-gradient(rgba(40,25,58,.7), rgba(40,25,58,.7)), #28193A url(/assets/img/arte/patron.webp) 0 0 / 340px; }
 .cta-final::before { content: ""; position: absolute; right: -30px; bottom: -40px; width: 240px; aspect-ratio: 434 / 654; background: url(/assets/img/arte/hojas-inf.webp) no-repeat center / contain; opacity: .9; pointer-events: none; }
 .cta-final .wrap { position: relative; z-index: 1; }
