@@ -80,3 +80,16 @@ textarea.inp { min-height: 84px; resize: vertical; }
 .wa-fab:hover { transform: scale(1.08); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; } }
+
+/* Crédito 33r */
+.by33r{--n:var(--by33r-color,currentColor);display:inline-flex;gap:.45em;align-items:baseline;font:500 11px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.08em;text-transform:lowercase;color:inherit;text-decoration:none}
+.by33r span{opacity:.62;transition:opacity .2s}
+.by33r b{font-weight:800;font-size:1.3em;letter-spacing:.05em;color:transparent;-webkit-text-stroke:.7px var(--n);text-shadow:0 0 3px var(--n),0 0 8px var(--n),0 0 16px var(--n);animation:by33r-glow 3.2s ease-in-out infinite}
+@supports not (-webkit-text-stroke:1px #000){.by33r b{color:var(--n)}}
+.by33r:hover span,.by33r:focus-visible span{opacity:1}
+.by33r:focus-visible{outline:2px solid var(--n);outline-offset:4px;border-radius:3px}
+@keyframes by33r-glow{0%,100%{text-shadow:0 0 3px var(--n),0 0 8px var(--n),0 0 16px var(--n)}50%{text-shadow:0 0 4px var(--n),0 0 11px var(--n),0 0 22px var(--n)}}
+.by33r--light b{-webkit-text-stroke:.8px var(--n);text-shadow:0 0 2px var(--n),0 0 6px var(--n)}
+@media (prefers-reduced-motion:reduce){.by33r b{animation:none}}
+.by33r-row{display:flex;justify-content:center;margin-top:10px}
+@media (min-width:760px){.by33r-row{justify-content:flex-end}}
