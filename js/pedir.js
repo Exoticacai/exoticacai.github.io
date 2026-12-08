@@ -1,10 +1,10 @@
-/* Flujo de pedido: 1 Plan · 2 Entrega · 3 Tus datos · 4 Pago · 5 Último paso: sin ingredientes → confirmar.
+/* Flujo de pedido: 1 Plan · 2 Entrega · 3 Tus datos · 4 Pago · 5 Último paso: recomendaciones (opcional) → confirmar.
    El servidor recalcula precio y costo de delivery; lo que se ve aquí es una vista previa. */
 (function () {
   'use strict';
   const { $, $$, esc, money, icon } = EA, Q = new URLSearchParams(location.search), KEY = 'ea_ped';
-  let C = null, MENU = [], mapa = null;
-  const ST = { paso: 1, tipo: Q.get('plan') === 'prueba' ? 'prueba' : 'plan', inicio: '', modalidad: '', direccion: '', referencia: '', lat: null, lng: null, ventana: '', nombre: '', telefono: '', pin: '', email: '', metodo: '', excl: {}, hecho: null };
+  let C = null, mapa = null;
+  const ST = { paso: 1, tipo: Q.get('plan') === 'prueba' ? 'prueba' : 'plan', inicio: '', modalidad: '', direccion: '', referencia: '', lat: null, lng: null, ventana: '', nombre: '', telefono: '', pin: '', email: '', metodo: '', notas: '', hecho: null };
   try { const g = JSON.parse(EA.session.get('ped') || '{}'); Object.keys(g).forEach((k) => { if (!['pin', 'hecho'].includes(k) && k in ST) ST[k] = g[k]; }); if (Q.get('plan')) ST.tipo = Q.get('plan') === 'prueba' ? 'prueba' : 'plan'; } catch (e) { /* sin estado previo */ }
   const save = () => { const c = Object.assign({}, ST); delete c.pin; delete c.hecho; EA.session.set('ped', JSON.stringify(c)); };
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -13,6 +13,12 @@
   const dv = () => (ST.modalidad === 'delivery' && ST.lat != null ? EA.delivery(C, ST.lat, ST.lng) : null);
   const extra = () => { const d = dv(); return d && d.extra ? (C.delivery_cobro === 'por_entrega' ? d.extra * n() : d.extra) : 0; };
   const total = () => base() + extra();
+  /* Primer día posible: el plan mensual empieza desde plan_inicio_min; el almuerzo de prueba puede ser hoy si se confirma antes de la hora de corte. */
+  function desde() {
+    const man = EA.addDias(C.hoy, 1), hora = +String(C.ahora || '').slice(11, 13), w = EA.dow(C.hoy), fer = (C.feriados || []).includes(C.hoy);
+    if (ST.tipo === 'plan') return C.plan_inicio_min && C.plan_inicio_min > man ? C.plan_inicio_min : man;
+    return w >= 1 && w <= 5 && !fer && hora < (C.prueba_corte_hora == null ? 11 : C.prueba_corte_hora) ? C.hoy : man;
+  }
   const PASOS = ['Plan', 'Entrega', 'Tus datos', 'Pago', 'Último paso'];
 
   function renderProg() {
@@ -30,11 +36,11 @@
   /* ───── paso 1: plan ───── */
   const V = {};
   V[1] = () => {
-    const dias = EA.laborables(C, EA.addDias(C.hoy, 1), 8); if (!ST.inicio || !dias.includes(ST.inicio)) ST.inicio = dias[0];
+    const dias = EA.laborables(C, desde(), 8); if (!ST.inicio || !dias.includes(ST.inicio)) ST.inicio = dias[0];
     const op = (id, ic, t, d, pr, s) => '<button type="button" class="opt' + (ST.tipo === id ? ' on' : '') + '" role="radio" aria-checked="' + (ST.tipo === id) + '" data-tipo="' + id + '"><span class="oi">' + icon(ic) + '</span><span><b>' + t + '</b><small>' + d + '</small></span><span class="pr">' + pr + (s ? '<s>' + s + '</s>' : '') + '</span></button>';
     return '<h1>¿Qué quieres pedir?</h1><p class="sub">Un solo plan. Si prefieres conocernos primero, reserva un día de prueba.</p><div class="opts" role="radiogroup" aria-label="Tipo de pedido">' +
-      op('plan', 'leaf', 'Plan mensual', C.almuerzos_plan + ' almuerzos, de lunes a viernes' + (C.en_lanzamiento ? ' · lanzamiento hasta el ' + EA.fechaCorta(C.lanzamiento_hasta) : ''), money(C.precio_actual), C.en_lanzamiento ? money(C.precio_plan) : '') +
-      op('prueba', 'clock', 'Probar 1 día', 'Un almuerzo para conocernos', money(C.precio_prueba), '') + '</div>' +
+      op('plan', 'leaf', 'Plan mensual', C.almuerzos_plan + ' almuerzos, de lunes a viernes · empieza desde el ' + EA.fechaCorta(desde()) + (C.en_lanzamiento ? ' · lanzamiento hasta el ' + EA.fechaCorta(C.lanzamiento_hasta) : ''), money(C.precio_actual), C.en_lanzamiento ? money(C.precio_plan) : '') +
+      op('prueba', 'clock', 'Probar 1 día', 'Un almuerzo para conocernos · confirma hasta las ' + (C.prueba_corte_hora == null ? 11 : C.prueba_corte_hora) + ':00 y puede ser hoy', money(C.precio_prueba), '') + '</div>' +
       '<label class="f" style="margin-top:18px"><span>' + (ST.tipo === 'plan' ? 'Primer almuerzo' : 'Día del almuerzo') + '</span><select class="inp" id="inicio">' + dias.map((d) => '<option value="' + d + '"' + (ST.inicio === d ? ' selected' : '') + '>' + cap(EA.fechaLarga(d)) + '</option>').join('') + '</select></label>' +
       '<p class="hint" style="margin-top:8px">Los feriados se saltan. Precios con IVA incluido. Puedes cancelar en cualquier momento.</p>';
   };
@@ -43,7 +49,9 @@
   V[2] = () => {
     const op = (id, ic, t, d) => '<button type="button" class="opt' + (ST.modalidad === id ? ' on' : '') + '" role="radio" aria-checked="' + (ST.modalidad === id) + '" data-mod="' + id + '"><span class="oi">' + icon(ic) + '</span><span><b>' + t + '</b><small>' + d + '</small></span><span></span></button>';
     return '<h1>¿Cómo lo recibes?</h1><p class="sub">Lo eliges una vez. Si tienes una emergencia, podrás cambiar un día desde Mi menú.</p><div class="opts" role="radiogroup" aria-label="Modalidad">' +
-      op('local', 'store', 'Comer en el local', esc(C.direccion)) + op('retiro', 'bag', 'Retirar en el local', 'Pasas y te lo llevas') + op('delivery', 'truck', 'Delivery', 'Incluido hasta ' + C.radio_incluido_km + ' km del local') + '</div>' +
+      op('local', 'store', 'Comer en el local', esc(C.direccion) + ' · cupo limitado: ' + (C.aforo_local || 8) + ' almuerzos por día') + op('retiro', 'bag', 'Retirar en el local', 'Te lo llevas en nuestro envase (ya incluido). No podemos usar envases propios.') + op('delivery', 'truck', 'Delivery', 'Incluido hasta ' + C.radio_incluido_km + ' km del local') + '</div>' +
+      (ST.modalidad === 'local' ? '<div class="aviso2">' + icon('info') + '<span>Comer en el local tiene cupo de ' + (C.aforo_local || 8) + ' almuerzos por día. Si el día se llena, te avisamos para que elijas retiro o delivery.</span></div>' : '') +
+      (ST.modalidad === 'retiro' ? '<div class="aviso2">' + icon('bag') + '<span>El almuerzo se entrega en nuestro envase, que ya está incluido en el precio. Por higiene no podemos usar envases que traigas de casa.</span></div>' : '') +
       (ST.modalidad === 'delivery' ? '<h2>Tu ubicación</h2><p class="hint">Toca el mapa o arrastra el punto. Calculamos la distancia en línea recta desde el local.</p><div id="mapa" role="application" aria-label="Mapa para marcar tu ubicación"></div>' +
         '<div class="mapa-acc"><button type="button" class="btn btn-ghost btn-sm" id="geo">' + icon('pin') + ' Usar mi ubicación</button></div><div id="dist"></div>' +
         '<div class="grid2"><label class="f full"><span>Dirección</span><input class="inp" id="direccion" value="' + esc(ST.direccion) + '" placeholder="Calle principal y secundaria" autocomplete="street-address"><em class="err-msg" data-e="direccion">Escribe tu dirección</em></label>' +
@@ -86,7 +94,7 @@
   V[3] = () => '<h1>Tus datos</h1><p class="sub">Con tu WhatsApp y un PIN entras después a Mi menú para ver y cambiar tus días.</p><div class="grid2">' +
     '<label class="f full"><span>Nombre completo</span><input class="inp" id="nombre" value="' + esc(ST.nombre) + '" autocomplete="name"><em class="err-msg" data-e="nombre">Escribe tu nombre</em></label>' +
     '<label class="f"><span>WhatsApp</span><input class="inp" id="telefono" value="' + esc(ST.telefono) + '" inputmode="tel" placeholder="09XXXXXXXX" autocomplete="tel"><em class="err-msg" data-e="telefono">10 números que empiecen con 09</em></label>' +
-    '<label class="f"><span>PIN de 4 números</span><input class="inp" id="pin" value="' + esc(ST.pin) + '" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"><em class="err-msg" data-e="pin">Escribe 4 números</em></label>' +
+    '<label class="f"><span>Crea tu PIN de 4 números</span><input class="inp" id="pin" value="' + esc(ST.pin) + '" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="••••"><small class="hint">Solo la primera vez: es la clave de tu suscripción. La pedimos para reconocerte y que solo tú veas y cambies tus almuerzos en Mi menú.</small><em class="err-msg" data-e="pin">Escribe 4 números</em></label>' +
     '<label class="f full"><span>Correo (opcional)</span><input class="inp" id="email" type="email" value="' + esc(ST.email) + '" autocomplete="email"><em class="err-msg" data-e="email">Revisa el correo</em></label></div>' +
     '<p class="hint" style="margin-top:12px">Usamos tus datos solo para tu pedido. <a href="/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>';
 
@@ -100,18 +108,10 @@
       '<div><span>Recibes</span><b>' + modTxt + (ST.modalidad === 'delivery' ? ' · ' + esc(ST.direccion) : '') + '</b></div><div><span>Total</span><b>' + money(total(), total() % 1 !== 0) + ' (IVA incl.)</b></div></div>';
   };
 
-  /* ───── paso 5: sin ingredientes (último paso) ───── */
-  V[5] = () => {
-    const dias = EA.laborables(C, ST.inicio, n()), mp = Object.fromEntries(MENU.map((m) => [m.fecha, m])), vis = dias.filter((d) => mp[d]);
-    let h = '<h1>Último paso: ¿algo que no quieras?</h1><p class="sub">Toca los ingredientes que quieres quitar. Es opcional y lo eliges día por día.</p>';
-    if (!vis.length) return h + '<div class="aviso2">' + icon('info') + '<span>Todavía no publicamos el menú de tus primeros días. Podrás quitar ingredientes desde Mi menú cuando se publique.</span></div>';
-    const todos = Array.from(new Set(vis.flatMap((d) => mp[d].ingredientes || [])));
-    h += '<h2>Quitar en todos los días</h2><div class="todos">' + todos.map((i) => '<button type="button" class="chip ex" aria-pressed="' + vis.filter((d) => (mp[d].ingredientes || []).includes(i)).every((d) => (ST.excl[d] || []).includes(i)) + '" data-all="' + esc(i) + '">' + esc(i) + '</button>').join('') + '</div><h2>Día por día</h2>';
-    h += vis.map((d) => { const m = mp[d], ex = ST.excl[d] || []; return '<details class="dia-ex"><summary><img src="' + esc(m.foto || '/assets/img/logo.webp') + '" alt="" loading="lazy"><span><b>' + cap(EA.fecha(d)) + '</b><small>' + esc(m.nombre) + '</small></span>' + (ex.length ? '<span class="n">sin ' + ex.length + '</span>' : '<span></span>') + '</summary><div class="ings">' +
-      (m.ingredientes || []).map((i) => '<button type="button" class="chip ex" aria-pressed="' + ex.includes(i) + '" data-d="' + d + '" data-i="' + esc(i) + '">' + esc(i) + '</button>').join('') + '</div></details>'; }).join('');
-    if (dias.length > vis.length) h += '<p class="hint" style="margin-top:12px">Los demás días los eliges desde Mi menú cuando se publique el menú.</p>';
-    return h + '<div class="aviso2">' + icon('info') + '<span>Si tienes una alergia, escríbenos también por WhatsApp para confirmarla.</span></div>';
-  };
+  /* ───── paso 5: recomendaciones (opcional) ───── */
+  V[5] = () => '<h1>Último paso</h1><p class="sub">¿Hay algo muy importante que debamos tener en cuenta al preparar tus almuerzos?</p>' +
+    '<label class="f"><span>Recomendaciones (opcional)</span><textarea class="inp" id="notas" maxlength="300" rows="5" placeholder="Alergias, enfermedades o algo importante para la preparación">' + esc(ST.notas) + '</textarea><small class="hint">Si debemos tener en cuenta algo muy importante para la preparación de tu almuerzo, alergias o enfermedades, descríbelo aquí. Máximo 300 caracteres.</small></label>' +
+    '<div class="aviso2">' + icon('info') + '<span>Cocinamos todos los platos con el mismo menú del día; lo que escribas lo ve cocina junto a tu pedido. Puedes editarlo después desde Mi menú.</span></div>';
 
   /* ───── render y navegación ───── */
   function render() {
@@ -123,7 +123,7 @@
     if (ST.paso === 2 && ST.modalidad === 'delivery') initMapa(); else if (mapa) { mapa.remove(); mapa = null; }
     save();
   }
-  function leer() { ['nombre', 'telefono', 'pin', 'email', 'direccion', 'referencia', 'ventana', 'inicio'].forEach((k) => { const el = $('#' + k); if (el) ST[k] = el.value.trim(); }); }
+  function leer() { ['nombre', 'telefono', 'pin', 'email', 'direccion', 'referencia', 'ventana', 'inicio', 'notas'].forEach((k) => { const el = $('#' + k); if (el) ST[k] = el.value.trim(); }); }
   const marca = (k, mal) => { const e = $('[data-e="' + k + '"]'); if (e) e.classList.toggle('on', mal); const i = $('#' + k); if (i) i.classList.toggle('err', mal); return mal; };
   function valida() {
     leer(); let mal = false;
@@ -146,7 +146,7 @@
     return !mal;
   }
   async function ir(p) {
-    ST.paso = p; if (p === 5) { try { const hasta = EA.addDias(ST.inicio, 40); MENU = await EA.rpc('menu_publico', { p_desde: ST.inicio, p_hasta: hasta }); } catch (e) { MENU = []; } }
+    ST.paso = p;
     render(); scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -155,8 +155,6 @@
     if ((b = t.closest('[data-tipo]'))) { leer(); ST.tipo = b.dataset.tipo; render(); }
     else if ((b = t.closest('[data-mod]'))) { leer(); ST.modalidad = b.dataset.mod; render(); }
     else if ((b = t.closest('[data-pago]'))) { ST.metodo = b.dataset.pago; render(); }
-    else if ((b = t.closest('[data-d]'))) { const d = b.dataset.d, i = b.dataset.i, a = ST.excl[d] || []; ST.excl[d] = a.includes(i) ? a.filter((x) => x !== i) : a.concat(i); if (!ST.excl[d].length) delete ST.excl[d]; const open = $$('.dia-ex[open] summary b').map((x) => x.textContent); render(); $$('.dia-ex').forEach((x) => { if (open.includes($('summary b', x).textContent)) x.open = true; }); }
-    else if ((b = t.closest('[data-all]'))) { const i = b.dataset.all, mp = Object.fromEntries(MENU.map((m) => [m.fecha, m])), dias = EA.laborables(C, ST.inicio, n()).filter((d) => mp[d] && (mp[d].ingredientes || []).includes(i)); const todos = dias.every((d) => (ST.excl[d] || []).includes(i)); dias.forEach((d) => { const a = ST.excl[d] || []; ST.excl[d] = todos ? a.filter((x) => x !== i) : a.includes(i) ? a : a.concat(i); if (!ST.excl[d].length) delete ST.excl[d]; }); render(); }
   });
   $('#paso').addEventListener('input', () => { clearTimeout(EA._sv); EA._sv = setTimeout(() => { const pin = ST.pin; leer(); ST.pin = pin; save(); }, 300); });
   $('#paso').addEventListener('change', (e) => { if (e.target.id === 'inicio') { ST.inicio = e.target.value; save(); } });
@@ -167,13 +165,13 @@
     EA.track('paso_5');
     const btn = $('#sig');
     await EA.busy(btn, async () => {
-      const u = EA.fuente(), ex = {}; Object.keys(ST.excl).forEach((d) => { if (ST.excl[d].length) ex[d] = ST.excl[d]; });
+      const u = EA.fuente();
       try {
         const r = await EA.rpc('pedido_crear', { p: { nombre: ST.nombre, telefono: ST.telefono, pin: ST.pin, email: ST.email || null, tipo: ST.tipo, modalidad: ST.modalidad, direccion: ST.direccion, referencia: ST.referencia, lat: ST.lat, lng: ST.lng,
-          metodo_pago: ST.metodo, inicio: ST.inicio, ventana: ST.ventana || null, exclusiones: ex, fuente: u.fuente, campana: u.campana, sesion: EA.sid() } });
+          metodo_pago: ST.metodo, inicio: ST.inicio, ventana: ST.ventana || null, notas: ST.notas || null, fuente: u.fuente, campana: u.campana, sesion: EA.sid() } });
         if (r && r.error) { EA.toast(EA.msg({ code: r.error })); if (r.error === 'pin_incorrecto') ir(3); return; }
         listo(r);
-      } catch (e) { EA.toast(EA.msg(e)); if (['telefono_invalido', 'nombre_invalido', 'pin_invalido'].includes(e.code)) ir(3); }
+      } catch (e) { EA.toast(EA.msg(e)); if (['telefono_invalido', 'nombre_invalido', 'pin_invalido'].includes(e.code)) ir(3); else if (e.code === 'aforo_lleno') ir(2); }
     });
   });
 

@@ -28,8 +28,8 @@
 
     /* Modalidades interactivas */
     const modos = [
-      { id: 'local', ic: 'store', t: 'En el local', d: 'Come aquí, recién servido.', det: () => '<h3>' + icon('store') + ' Come en el local</h3><p>Ven a ' + esc(c.direccion) + (c.horario_local ? '.<br><b>Horario:</b> ' + esc(c.horario_local) : '') + '</p><ul class="mini"><li>' + icon('check') + 'Sin costo extra</li><li>' + icon('check') + 'Sin esperas: tu almuerzo ya está reservado</li></ul>' },
-      { id: 'retiro', ic: 'bag', t: 'Para retirar', d: 'Pasa y llévatelo.', det: () => '<h3>' + icon('bag') + ' Retira tu almuerzo</h3><p>Pasa por el local, lo tenemos listo en su envase.</p><ul class="mini"><li>' + icon('check') + 'Envase incluido</li><li>' + icon('check') + 'Sin costo extra</li></ul>' },
+      { id: 'local', ic: 'store', t: 'En el local', d: 'Come aquí, recién servido.', det: () => '<h3>' + icon('store') + ' Come en el local</h3><p>Ven a ' + esc(c.direccion) + (c.horario_local ? '.<br><b>Horario:</b> ' + esc(c.horario_local) : '') + '</p><ul class="mini"><li>' + icon('check') + 'Sin costo extra</li><li>' + icon('check') + 'Cupo limitado: máximo ' + (c.aforo_local || 8) + ' almuerzos por día</li></ul>' },
+      { id: 'retiro', ic: 'bag', t: 'Para retirar', d: 'Pasa y llévatelo.', det: () => '<h3>' + icon('bag') + ' Retira tu almuerzo</h3><p>Pasa por el local, lo tenemos listo en nuestro envase.</p><ul class="mini"><li>' + icon('check') + 'Envase nuestro, ya incluido</li><li>' + icon('check') + 'No usamos envases traídos de casa</li><li>' + icon('check') + 'Sin costo extra</li></ul>' },
       { id: 'delivery', ic: 'truck', t: 'Delivery', d: 'Te lo llevamos.', det: () => deliveryHTML() }];
     function deliveryHTML() {
       const max = rg.length ? rg[rg.length - 1].hasta_km : Math.max(r + 4, 6);
@@ -66,7 +66,7 @@
       (ahorro > 0 ? '<div class="ahorro">Ahorras ' + money(ahorro) + ' vs. pedir ' + n + ' almuerzos sueltos</div>' : '') +
       '<a class="btn btn-verde" href="/pedir.html" data-ev="cta_plan">Pedir mi plan ' + icon('arrow', 'go') + '</a></div>' +
       tile('', 'leaf', 'Almuerzo saludable', 'Uno cada día laborable') + tile('', 'bag', 'Envase incluido', 'Sin costo extra') + tile('', 'truck', 'Delivery incluido', 'Hasta ' + r + ' km del local') +
-      tile('', 'search', 'Menú abierto', 'Míralo antes de pedir') + tile('', 'edit', 'A tu gusto', 'Quita ingredientes por día') +
+      tile('', 'search', 'Menú abierto', 'Míralo antes de pedir') + tile('', 'edit', 'Cuidamos lo importante', 'Alergias o enfermedades: nos cuentas al pedir') +
       '<div class="tile prueba-t rv"><span class="lz p">Para probar</span><b>1 almuerzo por ' + money(c.precio_prueba) + '</b><small>Conócenos sin compromiso. Envase y delivery hasta ' + r + ' km incluidos.</small><a class="btn btn-ghost btn-sm" href="/pedir.html?plan=prueba" data-ev="cta_prueba">Probar 1 día</a></div>';
 
     /* Calendario interactivo: 4 semanas x 5 días */
@@ -86,7 +86,7 @@
 
     /* Tarjetas que se voltean */
     const flips = [['check', 'Cancela cuando quieras', 'Sin permanencia mínima. Desde Mi menú o escribiéndonos por WhatsApp.'], ['calendar', 'Omite un día', 'Hasta las ' + c.corte_hora + ':00 del día anterior. Se repone al final de tu plan.'],
-      ['leaf', 'Quita ingredientes', 'Al final del pedido eliges, día por día. Cámbialo hasta las ' + c.corte_hora + ':00 del día anterior.'], ['truck', 'Cambia de modalidad', 'Por emergencia, hasta las ' + c.emergencia_hora + ':00 del mismo día desde Mi menú.']];
+      ['leaf', 'Recomendaciones', 'Al pedir puedes dejar una nota (alergias, enfermedades). Cocina la ve y la editas desde Mi menú.'], ['truck', 'Cambia de modalidad', 'Por emergencia, hasta las ' + c.emergencia_hora + ':00 del mismo día desde Mi menú.']];
     $('#flips').innerHTML = flips.map((f, i) => '<button class="flip rv" style="--d:' + i * 70 + 'ms" aria-pressed="false"><span class="fl-in"><span class="fl-f"><span class="ti">' + icon(f[0]) + '</span><b>' + f[1] + '</b><small>Toca para ver</small></span><span class="fl-b"><b>' + f[1] + '</b><span>' + esc(f[2]) + '</span></span></span></button>').join('');
     $('#flips').addEventListener('click', (e) => { const b = e.target.closest('.flip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
 
@@ -96,7 +96,7 @@
       if (!dias.length) { w.innerHTML = '<div class="cd"><p>Estamos preparando el menú de la semana. <a href="' + esc(EA.wa(c, 'Hola Exotic Açaí, quiero saber el menú de esta semana.')) + '" target="_blank" rel="noopener"><b>Pregúntanos por WhatsApp</b></a>.</p></div>'; return; }
       w.innerHTML = dias.map((d, i) => { const dd = new Date(d.fecha + 'T12:00:00'); return '<button class="wk rv" style="--d:' + i * 60 + 'ms" data-i="' + i + '"><img src="' + esc(d.foto || '/assets/img/logo.webp') + '" alt="' + esc(d.nombre) + '" loading="lazy"><span class="wk-d">' + esc(dd.toLocaleDateString('es-EC', { weekday: 'short' }).replace('.', '')) + ' ' + dd.getDate() + '</span><span class="wk-n">' + esc(d.nombre) + '</span></button>'; }).join('');
       w.addEventListener('click', (e) => { const b = e.target.closest('.wk'); if (!b) return; const d = dias[+b.dataset.i];
-        EA.modal(d.nombre, '<img class="wk-big" src="' + esc(d.foto || '/assets/img/logo.webp') + '" alt="' + esc(d.nombre) + '"><div class="ing2">' + (d.ingredientes || []).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div><p class="hint" style="margin-top:12px">Al pedir, puedes quitar los ingredientes que no quieras.</p>'); });
+        EA.modal(d.nombre, '<img class="wk-big" src="' + esc(d.foto || '/assets/img/logo.webp') + '" alt="' + esc(d.nombre) + '"><div class="ing2">' + (d.ingredientes || []).map((x) => '<span>' + esc(x) + '</span>').join('') + '</div><p class="hint" style="margin-top:12px">¿Alergia o algo importante? Déjalo en la caja de recomendaciones al pedir.</p>'); });
       reveal();
     }).catch(() => { $('#week').innerHTML = '<div class="cd"><p>No pudimos cargar el menú ahora. Míralo en la <a href="/"><b>página principal</b></a>.</p></div>'; });
 
@@ -105,7 +105,7 @@
     $('#vs').innerHTML = '<div class="cd vs-bars rv"><div class="vb"><div class="vb-h"><span>Pidiendo ' + n + ' veces suelto</span><b>' + money(suelto) + '</b></div><div class="vb-t"><i style="--w:100%" class="g"></i></div></div>' +
       '<div class="vb"><div class="vb-h"><span>Plan mensual</span><b>' + money(c.precio_actual) + '</b></div><div class="vb-t"><i style="--w:' + (suelto > c.precio_actual ? pct : 100) + '%" class="v"></i></div></div>' +
       (ahorro > 0 ? '<p class="vs-a">Ahorras <b>' + money(ahorro) + '</b> y te olvidas de pedir cada día.</p>' : '<p class="vs-a">Te olvidas de pedir cada día.</p>') + '</div>' +
-      '<div class="cd vs-l rv"><ul><li>' + icon('check') + '<span><b>Pides una sola vez</b> y tienes ' + n + ' almuerzos resueltos.</span></li><li>' + icon('check') + '<span><b>Envase incluido</b> y delivery hasta ' + r + ' km.</span></li><li>' + icon('check') + '<span><b>Tú mandas:</b> omite un día o quita ingredientes cuando quieras.</span></li><li>' + icon('check') + '<span><b>Sin permanencia:</b> cancelas cuando quieras.</span></li></ul></div>';
+      '<div class="cd vs-l rv"><ul><li>' + icon('check') + '<span><b>Pides una sola vez</b> y tienes ' + n + ' almuerzos resueltos.</span></li><li>' + icon('check') + '<span><b>Envase incluido</b> y delivery hasta ' + r + ' km.</span></li><li>' + icon('check') + '<span><b>Tú mandas:</b> omite un día o cambia cómo lo recibes cuando quieras.</span></li><li>' + icon('check') + '<span><b>Sin permanencia:</b> cancelas cuando quieras.</span></li></ul></div>';
 
     /* Equipo */
     const eq = [['leo', 'Leo', 'Nutricionista', 'Cuida que cada menú sea balanceado y variado.'], ['nicolas', 'Nicolás', 'Chef y dueño', 'Cocina cada plato con ingredientes frescos.']];
@@ -120,7 +120,7 @@
 
     /* Pasos */
     const pasos = [['search', 'Mira el menú', 'Está abierto en la página principal: ves el plato de cada día y sus ingredientes.'], ['bag', 'Arma tu pedido', 'Plan mensual o un día de prueba, y cómo lo recibes.'],
-      ['leaf', 'Quita lo que no quieras', 'Al final, marcas los ingredientes que no quieres, día por día.'], ['card', 'Paga y listo', 'Por transferencia o con link de pago con tarjeta. Entras a Mi menú con tu WhatsApp y tu PIN.']];
+      ['leaf', 'Cuéntanos lo importante', 'Al final, en una caja opcional, nos dices si hay alergias o enfermedades que debamos tener en cuenta.'], ['card', 'Paga y listo', 'Por transferencia o con link de pago con tarjeta. Entras a Mi menú con tu WhatsApp y tu PIN.']];
     let ps = 0;
     function pintaPasos() {
       $('#stepper').innerHTML = '<div class="st-tabs" role="tablist">' + pasos.map((p, i) => '<button role="tab" class="' + (i < ps ? 'hecho' : '') + '" aria-selected="' + (i === ps) + '" data-p="' + i + '"><i>' + (i < ps ? icon('check') : i + 1) + '</i><span>' + p[1] + '</span></button>').join('') + '</div>' +
@@ -133,10 +133,10 @@
     /* Preguntas */
     const faq = [['¿Cómo pago?', 'Por transferencia o con tarjeta: te enviamos un link de pago por WhatsApp. Los precios incluyen IVA.'],
       ['¿Entregan en feriados?', 'No. Tus ' + n + ' almuerzos se reparten solo en días laborables y los feriados se saltan.'],
-      ['¿Y si tengo una alergia?', 'Marca el ingrediente y escríbenos por WhatsApp para confirmarlo. Nuestra cocina maneja varios ingredientes, así que no podemos asegurar ausencia total de trazas.'],
+      ['¿Y si tengo una alergia?', 'Descríbela en la caja de recomendaciones al final del pedido (o desde Mi menú) y cocina la verá junto a tu pedido. Nuestra cocina maneja varios ingredientes, así que no podemos asegurar ausencia total de trazas.'],
       ['¿A qué zonas llegan?', 'Entregamos en Ambato. Hasta ' + r + ' km del local el delivery va incluido; más lejos se suma un costo según la distancia. Si estás muy lejos, escríbenos y lo vemos.'],
-      ['¿Cuándo empiezo?', 'Eliges tu fecha de inicio al pedir. Empezamos en cuanto confirmamos tu pago.'],
-      ['¿Cómo entro a Mi menú?', 'Con tu número de WhatsApp y el PIN de 4 dígitos que creas al pedir.']];
+      ['¿Cuándo empiezo?', 'El plan mensual empieza desde el ' + EA.fechaLarga(c.plan_inicio_min || c.hoy) + '. El almuerzo de prueba de un día lo confirmas hasta las ' + (c.prueba_corte_hora == null ? 11 : c.prueba_corte_hora) + ':00 y puede ser el mismo día.'],
+      ['¿Cómo entro a Mi menú?', 'Con tu número de WhatsApp y el PIN de 4 dígitos que creas solo la primera vez, al hacer tu primer pedido. Sirve para identificar tu suscripción.']];
     let q = 0;
     function pintaQ() {
       $('#qchips').innerHTML = faq.map((f, i) => '<button class="qc" role="tab" aria-selected="' + (i === q) + '" data-q="' + i + '">' + f[0] + '</button>').join('');

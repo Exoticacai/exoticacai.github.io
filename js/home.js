@@ -48,6 +48,6 @@
     $('#plato').addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50 && dias.length > 1) ir(sel + (dx < 0 ? 1 : -1), true); });
   }).catch((e) => {
     $('#precio').textContent = '20 almuerzos de lunes a viernes';
-    $('#plato').innerHTML = '<div class="vacio"><img src="/assets/img/logo.webp" alt=""><h2>No pudimos cargar el menú</h2><p>' + esc(EA.msg(e)) + '</p><a class="btn btn-verde btn-sm" style="justify-self:center" href="https://wa.me/593983139928">Escribir por WhatsApp</a></div>';
+    $('#plato').innerHTML = '<div class="vacio"><img src="/assets/img/logo.webp" alt=""><h2>No pudimos cargar el menú</h2><p>' + esc(EA.msg(e)) + '</p><a class="btn btn-verde btn-sm" style="justify-self:center" href="https://wa.me/593998501357">Escribir por WhatsApp</a></div>';
   });
 })();

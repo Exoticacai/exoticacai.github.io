@@ -34,6 +34,7 @@
     pin_incorrecto: 'Ese número ya tiene cuenta con otro PIN. Escribe el PIN que ya usabas.',
     credenciales_invalidas: 'Datos incorrectos. Revísalos e inténtalo de nuevo.',
     demasiados_intentos: 'Demasiados intentos. Espera 15 minutos o escríbenos por WhatsApp.',
+    aforo_lleno: 'Comer en el local ya está lleno uno de esos días (cupo máximo). Elige retiro o delivery, o escríbenos por WhatsApp.',
     demasiados_pedidos: 'Ya hiciste varios pedidos seguidos. Escríbenos por WhatsApp para ayudarte.',
     direccion_requerida: 'Escribe tu dirección de entrega.',
     ubicacion_requerida: 'Marca tu ubicación en el mapa.',

@@ -11,7 +11,8 @@ Para retomar el proyecto. Actualizado: 2026-12-07.
 
 ## Decisiones
 - Landing de **una sola pantalla**; el menú de la semana es **abierto**. Solo hay botones a Pedir e **Info y +**.
-- **"Sin ingrediente"** se elige **al final del pedido** (paso 5), **por día**, y después desde Mi menú hasta las 18:00 del día anterior (configurable).
+- **Ya NO se quitan ingredientes.** Una sola caja opcional de "recomendaciones" (alergias/enfermedades) al final del pedido (paso 5), editable desde Mi menú; Cocina la muestra en el "pedido grande" del día.
+- Plan mensual desde 2027-01-01 (`plan_inicio_min`); almuerzo de 1 día puede ser hoy si se confirma antes de las 11:00 (`prueba_corte_hora`); comer en el local tope 8/día (`aforo_local`); retiro en envase propio del local; PIN solo la primera vez. WhatsApp: +593 99 850 1357.
 - Modalidad se elige una vez; por emergencia se cambia un día hasta las 9:00 de ese día (configurable).
 - Un día omitido se repone al final del plan. Los feriados se saltan (tabla `feriados`).
 - Distancia de delivery: línea recta (haversine); el servidor recalcula el costo (no se confía en el navegador).

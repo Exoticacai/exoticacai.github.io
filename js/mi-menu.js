@@ -46,6 +46,7 @@
         '<a class="btn btn-verde btn-sm" style="justify-self:start" target="_blank" rel="noopener" href="' + esc('https://wa.me/' + R.config.whatsapp + '?text=' + encodeURIComponent(esT ? 'Hola, soy ' + R.cliente.nombre + '. Te envío el comprobante del pedido ' + p.codigo + '.' : 'Hola, soy ' + R.cliente.nombre + '. ¿Me envías el link de pago del pedido ' + p.codigo + '?')) + '">' + icon('wa') + (esT ? ' Enviar comprobante' : ' Pedir link de pago') + '</a></section>';
     }
     if (p.delivery_pendiente) h += '<section class="pago"><b>Delivery por confirmar</b><span>Te confirmamos por WhatsApp el costo de tu ubicación.</span></section>';
+    if (p.estado === 'activo') h += '<section class="pago notas"><b>Recomendaciones para cocina</b><span>' + (p.notas ? esc(p.notas) : 'Sin recomendaciones. Si debemos tener en cuenta algo muy importante (alergias, enfermedades), escríbelo aquí.') + '</span><button class="mini" id="notas" style="justify-self:start">' + (p.notas ? 'Editar' : 'Agregar') + ' recomendaciones</button></section>';
     let sem = '';
     es.forEach((e) => {
       const w = lunes(e.fecha); if (w !== sem) { sem = w; h += '<p class="sem">Semana del ' + EA.fechaCorta(w) + '</p>'; }
@@ -61,11 +62,10 @@
     const mod = { local: 'En el local', retiro: 'Retiro', delivery: 'Delivery' }[e.modalidad];
     return '<article class="dia ' + (e.estado === 'entregado' ? 'hecho ' : e.estado === 'programado' ? '' : e.estado + ' ') + (e.fecha === hoy ? 'hoy' : '') + '"><div class="dh">' + (pl && pl.foto ? '<img src="' + esc(pl.foto) + '" alt="" loading="lazy">' : '<div class="ph"></div>') +
       '<div><b>' + cap(EA.fecha(e.fecha)) + '</b><small>' + (pl ? esc(pl.nombre) : 'Menú por publicar') + '</small></div><span class="est ' + (e.estado === 'entregado' ? 'v' : '') + '">' + estTxt + '</span></div>' +
-      '<div class="dc">' + (pl ? '<div class="ings">' + (pl.ingredientes || []).map((i) => '<span class="' + (e.excluir.includes(i) ? 'x' : '') + '">' + esc(i) + '</span>').join('') + (e.excluir.filter((x) => !(pl.ingredientes || []).includes(x)).map((x) => '<span class="x">' + esc(x) + '</span>').join('')) + '</div>' : '') +
+      '<div class="dc">' + (pl ? '<div class="ings">' + (pl.ingredientes || []).map((i) => '<span>' + esc(i) + '</span>').join('') + '</div>' : '') +
       '<div class="acc"><span class="hint" style="align-self:center">' + icon('pin') + ' ' + mod + '</span>' +
-      (activo && pl ? '<button class="mini" data-ex="' + e.id + '"' + (antes ? '' : ' disabled title="Ya pasó la hora límite"') + '>Sin ingredientes</button>' : '') +
       (activo ? '<button class="mini" data-mod="' + e.id + '"' + (emer ? '' : ' disabled title="Ya pasó la hora límite"') + '>Cambiar cómo lo recibo</button><button class="mini pel" data-om="' + e.id + '"' + (antes ? '' : ' disabled title="Ya pasó la hora límite"') + '>Omitir día</button>' : '') + '</div>' +
-      (activo && !antes ? '<p class="hint">Cambios de ingredientes u omitir: hasta las ' + R.config.corte_hora + ':00 del día anterior.' + (emer ? ' Puedes cambiar cómo lo recibes hasta las ' + R.config.emergencia_hora + ':00 de hoy.' : '') + '</p>' : '') + '</div></article>';
+      (activo && !antes ? '<p class="hint">Para omitir el día: hasta las ' + R.config.corte_hora + ':00 del día anterior.' + (emer ? ' Puedes cambiar cómo lo recibes hasta las ' + R.config.emergencia_hora + ':00 de hoy.' : '') + '</p>' : '') + '</div></article>';
   }
 
   async function accion(fn, args, ok, btn) {
@@ -76,11 +76,9 @@
   document.addEventListener('click', (ev) => {
     if (!R) return; const t = ev.target, p = R.pedidos[idx]; let b;
     if ((b = t.closest('[data-ped]'))) { idx = +b.dataset.ped; pintar(); }
-    else if ((b = t.closest('[data-ex]'))) {
-      const e = p.entregas.find((x) => x.id === b.dataset.ex), ing = e.plato.ingredientes || [], sel = new Set(e.excluir);
-      const m = EA.modal('Sin ingredientes · ' + cap(EA.fecha(e.fecha)), '<p class="hint" style="margin-bottom:12px">' + esc(e.plato.nombre) + '. Toca lo que quieras quitar.</p><div class="chips" id="cx">' + ing.map((i) => '<button type="button" class="chip ex" aria-pressed="' + sel.has(i) + '" data-i="' + esc(i) + '">' + esc(i) + '</button>').join('') + '</div><div class="fila fin"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button><button class="btn btn-acai btn-sm" id="gs">Guardar</button></div>');
-      m.el.querySelector('#cx').onclick = (x) => { const c = x.target.closest('[data-i]'); if (!c) return; const i = c.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); c.setAttribute('aria-pressed', sel.has(i)); };
-      m.el.querySelector('#gs').onclick = async (x) => { if (await accion('cliente_excluir', { p_entrega: e.id, p_excluir: Array.from(sel) }, 'Guardado', x.currentTarget)) m.close(); };
+    else if ((b = t.closest('#notas'))) {
+      const m = EA.modal('Recomendaciones para cocina', '<p class="hint" style="margin-bottom:12px">Si debemos tener en cuenta algo muy importante para la preparación de tu almuerzo, alergias o enfermedades, descríbelo aquí.</p><textarea class="inp" id="nt" rows="5" maxlength="300">' + esc(p.notas || '') + '</textarea><div class="fila fin"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button><button class="btn btn-acai btn-sm" id="gs">Guardar</button></div>');
+      m.el.querySelector('#gs').onclick = async (x) => { if (await accion('cliente_notas', { p_pedido: p.id, p_notas: m.el.querySelector('#nt').value }, 'Guardado', x.currentTarget)) m.close(); };
     } else if ((b = t.closest('[data-mod]'))) {
       const e = p.entregas.find((x) => x.id === b.dataset.mod);
       const op = (v, tx) => '<label class="opt"><input type="radio" name="mo" value="' + v + '"' + (e.modalidad === v ? ' checked' : '') + (v === 'delivery' && !p.direccion ? ' disabled' : '') + '><span>' + tx + (v === 'delivery' && !p.direccion ? '<br><small class="hint">Tu pedido no tiene dirección guardada</small>' : '') + '</span></label>';

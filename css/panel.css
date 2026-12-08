@@ -82,3 +82,10 @@ table.tb2 { width: 100%; border-collapse: collapse; font-size: .88rem; min-width
   .tb-in { padding-inline: 28px; } .content { padding: 24px 28px 64px; } .cd { padding: 22px; } .tw { margin-inline: -22px; padding-inline: 22px; }
 }
 @media print { .sb, .tb, .no-print, .wa-fab, .scrim { display: none !important; } .shell { display: block; } body.panel { background: #fff; } .cd { box-shadow: none; border: 0; padding: 0; } .content { padding: 0; } }
+
+/* Cocina: pedido grande y recomendaciones */
+.pg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.pg-n{background:var(--crema,#faf6ee);border-radius:12px;padding:12px;display:grid;gap:2px}
+.pg-n b{font-size:1.6rem;line-height:1}.pg-n span{font-size:.82rem;display:flex;gap:6px;align-items:center;opacity:.8}
+.nota-c{margin-top:8px;padding:10px 12px;border-left:4px solid #e0a400;background:#fff7dc;border-radius:8px;font-size:.92rem}
+.nota-c p{margin:4px 0 0}

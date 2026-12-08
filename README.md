@@ -6,8 +6,8 @@ Sitio estático en GitHub Pages (`https://exoticacai.github.io/`) + base de dato
 |---|---|
 | `/` | Landing de una sola pantalla: menú de la semana abierto, **Pedir mi plan** e **Info y +** |
 | `/info.html` | Plan, precio, cancelación, modalidades, costo del delivery, FAQ, local |
-| `/pedir.html` | Pedido en 5 pasos: plan → entrega (mapa) → datos → pago → último paso: sin ingredientes |
-| `/mi-menu.html` | Cuenta del cliente (WhatsApp + PIN): ver días, quitar ingredientes, omitir, cambiar modalidad, cancelar |
+| `/pedir.html` | Pedido en 5 pasos: plan → entrega (mapa) → datos → pago → último paso: recomendaciones opcionales |
+| `/mi-menu.html` | Cuenta del cliente (WhatsApp + PIN): ver días, editar recomendaciones, omitir, cambiar modalidad, cancelar |
 | `/admin/` | Panel del equipo: Cocina, Pedidos, Menú, Marketing, Ajustes, Equipo (según rol) |
 | `/privacidad.html`, `/terminos.html` | Legales |
 
