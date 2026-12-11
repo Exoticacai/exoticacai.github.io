@@ -178,7 +178,7 @@
   /* ───── pedido creado ───── */
   function listo(r) {
     ST.hecho = r; EA.session.set('ctok', r.token); try { sessionStorage.removeItem(KEY); } catch (e) { /* nada */ }
-    const t = r.total, tx = r.transferencia || {}, hay = Object.keys(tx).length;
+    const t = r.total, tx = r.transferencia || {}, hay = EA.cuentas(tx).length > 0;
     const msg = r.metodo_pago === 'transferencia'
       ? 'Hola Exotic Açaí, soy ' + ST.nombre + '. Hice el pedido ' + r.codigo + ' y pagué ' + money(t, t % 1 !== 0) + ' por transferencia. Te envío el comprobante.'
       : 'Hola Exotic Açaí, soy ' + ST.nombre + '. Quiero pagar con tarjeta el pedido ' + r.codigo + ' por ' + money(t, t % 1 !== 0) + '. ¿Me envías el link de pago?';
@@ -187,7 +187,7 @@
     $('#paso').innerHTML = '<div class="listo"><span class="ok-ic">' + icon('check') + '</span><h1>¡Gracias, ' + esc(ST.nombre.split(' ')[0]) + '!</h1><p class="sub" style="margin:0">Tu pedido quedó reservado. Primer almuerzo: <b>' + EA.fechaLarga(r.inicio) + '</b>.</p>' +
       '<div class="cod" aria-label="Código de pedido">' + esc(r.codigo) + '</div><p class="hint">Guarda este código. Total a pagar: <b>' + money(t, t % 1 !== 0) + '</b> (IVA incluido).</p>' +
       (r.metodo_pago === 'transferencia'
-        ? (hay ? '<div class="banco"><b>Datos para transferir</b>' + ['banco', 'tipo', 'numero', 'titular', 'identificacion'].filter((k) => tx[k]).map((k) => '<span>' + ({ banco: 'Banco', tipo: 'Tipo de cuenta', numero: 'Número', titular: 'Titular', identificacion: 'Cédula / RUC' }[k]) + ': <b>' + esc(tx[k]) + '</b></span>').join('') + '</div>' : '<div class="aviso2">' + icon('info') + '<span>Te enviamos los datos de la cuenta por WhatsApp.</span></div>') +
+        ? (hay ? EA.cuentasHTML(tx, money(t, t % 1 !== 0)) : '<div class="aviso2">' + icon('info') + '<span>Te enviamos los datos de la cuenta por WhatsApp.</span></div>') +
           '<p class="hint">Cuando transfieras, envíanos el comprobante por WhatsApp.</p>'
         : '<div class="aviso2">' + icon('card') + '<span>Pídenos tu link de pago por WhatsApp y paga con tu tarjeta.</span></div>') +
       (r.delivery_pendiente ? '<div class="aviso2">' + icon('truck') + '<span>Te confirmamos por WhatsApp el costo del delivery de tu ubicación.</span></div>' : '') +

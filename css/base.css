@@ -93,3 +93,13 @@ textarea.inp { min-height: 84px; resize: vertical; }
 @media (prefers-reduced-motion:reduce){.by33r b{animation:none}}
 .by33r-row{display:flex;justify-content:center;margin-top:10px}
 @media (min-width:760px){.by33r-row{justify-content:flex-end}}
+
+/* Cuentas para transferir con botón de copiar */
+.cuentas{display:grid;gap:12px;width:100%;text-align:left}
+.cu-t{margin:0;font-size:.92rem}
+.cu{display:grid;gap:8px;padding:14px;border:1.5px solid var(--acai-300,#cbbfe0);border-radius:14px;background:#fff}
+.cu-b{color:var(--acai,#483469);font-size:1.02rem}.cu-s{font-size:.82rem;opacity:.7;margin-top:-6px}
+.cu-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid rgba(72,52,105,.1)}
+.cu-f small{display:block;font-size:.74rem;opacity:.65}.cu-f b{font-size:.98rem;word-break:break-all}
+.cp{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1.5px solid var(--acai,#483469);border-radius:999px;background:#fff;color:var(--acai,#483469);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.cp .ic{width:16px;height:16px}.cp.ok{background:var(--verde,#82AB5F);border-color:var(--verde,#82AB5F);color:#fff}

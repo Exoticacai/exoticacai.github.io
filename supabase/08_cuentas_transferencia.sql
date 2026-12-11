@@ -1,0 +1,3 @@
+-- 08 · Cuentas para transferir: config.transferencia pasa a { "cuentas": [ {banco, tipo, numero, titular, identificacion}, ... ] }.
+-- admin_config_guardar normaliza esa lista (migración aplicada con regexp sobre la definición vigente). El front acepta también el formato antiguo de una sola cuenta.
+-- Datos cargados: Pichincha, Produbanco, Bolivariano y Guayaquil de Nicolás López (cédula 1850088236).

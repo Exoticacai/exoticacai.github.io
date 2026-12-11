@@ -87,6 +87,22 @@
     if (!(cfg.rangos || []).length) return { km, pendiente: true, extra: 0 };
     return { km, fuera: true, extra: 0 };
   };
+  /* Cuentas para transferir: acepta {cuentas:[...]} o el formato antiguo de una sola cuenta. Cada dato se copia con un toque. */
+  EA.cuentas = (tx) => (tx && Array.isArray(tx.cuentas) ? tx.cuentas : tx && tx.numero ? [tx] : []);
+  EA.cuentasHTML = (tx, total) => {
+    const L = EA.cuentas(tx), E = EA.esc, cp = (v, t) => '<button type="button" class="cp" data-cp="' + E(v) + '" aria-label="Copiar ' + E(t) + '">' + EA.icon('copy') + '<span>Copiar</span></button>';
+    if (!L.length) return '';
+    return '<div class="cuentas"><p class="cu-t">Elige tu banco y copia los datos' + (total ? ' · monto a transferir: <b>' + total + '</b>' : '') + '</p>' + L.map((a) => '<div class="cu"><b class="cu-b">' + E(a.banco) + '</b>' + (a.tipo ? '<span class="cu-s">' + E(a.tipo) + '</span>' : '') +
+      '<div class="cu-f"><div><small>Número de cuenta</small><b>' + E(a.numero) + '</b></div>' + cp(a.numero, 'número de cuenta') + '</div>' +
+      (a.titular ? '<div class="cu-f"><div><small>Titular</small><b>' + E(a.titular) + '</b></div>' + cp(a.titular, 'titular') + '</div>' : '') +
+      (a.identificacion ? '<div class="cu-f"><div><small>Cédula / RUC</small><b>' + E(a.identificacion) + '</b></div>' + cp(a.identificacion, 'cédula') + '</div>' : '') + '</div>').join('') + '</div>';
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-cp]'); if (!b) return; const v = b.dataset.cp;
+    const ok = () => { b.classList.add('ok'); const sp = b.querySelector('span'); if (sp) sp.textContent = '¡Copiado!'; EA.toast('Copiado: ' + v); setTimeout(() => { b.classList.remove('ok'); if (sp) sp.textContent = 'Copiar'; }, 1800); };
+    const viejo = () => { const t = document.createElement('textarea'); t.value = v; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) { EA.toast('No se pudo copiar'); } t.remove(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(ok, viejo); else viejo();
+  });
   EA.wa = (cfg, texto) => 'https://wa.me/' + cfg.whatsapp + (texto ? '?text=' + encodeURIComponent(texto) : '');
   EA.laborables = (cfg, desde, n) => { const out = [], fer = new Set(cfg.feriados || []); let d = desde; while (out.length < n) { const w = EA.dow(d); if (w >= 1 && w <= 5 && !fer.has(d)) out.push(d); d = EA.addDias(d, 1); } return out; };
 
@@ -99,6 +115,7 @@
     bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
     truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
     leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
     card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>', bank: '<path d="m3 10 9-6 9 6"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>',
     lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
