@@ -4,7 +4,7 @@ Para retomar el proyecto. Actualizado: 2026-12-07.
 
 ## Negocio
 - Exotic Açaí, Ambato (Azorín y Becquer, Cdla. España). Dueño y chef: **Nicolás**. Equipo: Daniel (tecnología), Leo (nutricionista), Cris (contenido), Salo (finanzas). En el panel hay 3 usuarios: Nicolás (admin), Marketing, Ventas.
-- **Un solo plan:** 20 almuerzos lun–vie. **$135 de lanzamiento hasta el 1 de enero de 2027**, luego $137 ($6,85 por almuerzo). **Almuerzo de prueba: $7.** Todo con IVA incluido. Incluye envases y delivery hasta 2 km. Cancelación en cualquier momento.
+- **Un solo plan:** 20 almuerzos lun–vie. **135 de lanzamiento hasta el 1 de enero de 2027**, luego 137 (6,85 por almuerzo). **Almuerzo de prueba: 7.** Todo con IVA incluido. Incluye envases y delivery hasta 2 km. Cancelación en cualquier momento.
 - Modalidades: comer en el local, retirar, delivery. Delivery fuera de 2 km: recargo por rangos de km (lo define Nicolás en Ajustes; mientras no haya rangos se muestra "te confirmamos el costo por WhatsApp").
 - Pago: transferencia o link de pago Payphone enviado por WhatsApp (se marca pagado a mano en el panel).
 - Colores: del logo (morado #483469, crema #FBF3EE, verdes #477129/#82AB5F).

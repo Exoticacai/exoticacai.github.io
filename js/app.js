@@ -75,7 +75,7 @@
   EA.fecha = (iso) => { const d = EA.D(iso); return EA.DIAS[d.getDay()].slice(0, 3) + ' ' + d.getDate() + ' ' + MES[d.getMonth()]; };
   EA.fechaLarga = (iso) => { const d = EA.D(iso); return EA.DIAS[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' de ' + MESL[d.getMonth()]; };
   EA.fechaCorta = (iso) => { const d = EA.D(iso); return d.getDate() + ' de ' + MESL[d.getMonth()]; };
-  EA.money = (n, forzar) => { n = Number(n || 0); if (n < 0) return '-' + EA.money(-n, forzar); const ent = Math.abs(n - Math.round(n)) < 0.005 && !forzar; return '$' + (ent ? String(Math.round(n)) : n.toFixed(2).replace('.', ',')); };
+  EA.money = (n, forzar) => { n = Number(n || 0); if (n < 0) return '-' + EA.money(-n, forzar); const ent = Math.abs(n - Math.round(n)) < 0.005 && !forzar; return '' + (ent ? String(Math.round(n)) : n.toFixed(2).replace('.', ',')); };
   EA.km = (a, b, c, d) => { const r = Math.PI / 180, s = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2; return Math.round(2 * 6371 * Math.asin(Math.sqrt(s)) * 100) / 100; };
   /* costo del delivery según la distancia (el servidor lo recalcula; esto es solo la vista previa) */
   EA.delivery = (cfg, lat, lng) => {

@@ -23,8 +23,8 @@
     let quedan = null; if (lanz && c.lanzamiento_hasta) { quedan = Math.round((new Date(c.lanzamiento_hasta + 'T12:00:00') - new Date(c.hoy + 'T12:00:00')) / 864e5); if (quedan < 0) quedan = null; }
 
     /* Hero: cifras animadas */
-    $('#stats').innerHTML = '<div class="st"><b data-n="' + n + '">0</b><span>almuerzos al mes</span></div><div class="st"><b data-n="' + c.precio_actual + '" data-m="1">$0</b><span>' + (lanz ? 'precio lanzamiento' : 'todo incluido') + '</span></div><div class="st"><b>0</b><span>permanencia mínima</span></div>';
-    $$('#stats b[data-n]').forEach((b) => countUp(b, +b.dataset.n, b.dataset.m ? (v) => '$' + Math.round(v) : (v) => String(Math.round(v))));
+    $('#stats').innerHTML = '<div class="st"><b data-n="' + n + '">0</b><span>almuerzos al mes</span></div><div class="st"><b data-n="' + c.precio_actual + '" data-m="1">0</b><span>' + (lanz ? 'precio lanzamiento' : 'todo incluido') + '</span></div><div class="st"><b>0</b><span>permanencia mínima</span></div>';
+    $$('#stats b[data-n]').forEach((b) => countUp(b, +b.dataset.n, b.dataset.m ? (v) => String(Math.round(v)) : (v) => String(Math.round(v))));
 
     /* Modalidades interactivas */
     const modos = [
