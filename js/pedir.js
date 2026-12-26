@@ -4,12 +4,14 @@
   'use strict';
   const { $, $$, esc, money, icon } = EA, Q = new URLSearchParams(location.search), KEY = 'ea_ped';
   let C = null, mapa = null;
-  const ST = { paso: 1, tipo: Q.get('plan') === 'prueba' ? 'prueba' : 'plan', inicio: '', modalidad: '', direccion: '', referencia: '', lat: null, lng: null, ventana: '', nombre: '', telefono: '', pin: '', email: '', metodo: '', notas: '', hecho: null };
+  const ST = { paso: 1, tipo: Q.get('plan') === 'prueba' ? 'prueba' : 'plan', inicio: '', modalidad: '', direccion: '', referencia: '', lat: null, lng: null, ventana: '', nombre: '', telefono: '', pin: '', email: '', metodo: '', notas: '', cantidad: 1, hecho: null };
   try { const g = JSON.parse(EA.session.get('ped') || '{}'); Object.keys(g).forEach((k) => { if (!['pin', 'hecho'].includes(k) && k in ST) ST[k] = g[k]; }); if (Q.get('plan')) ST.tipo = Q.get('plan') === 'prueba' ? 'prueba' : 'plan'; } catch (e) { /* sin estado previo */ }
   const save = () => { const c = Object.assign({}, ST); delete c.pin; delete c.hecho; EA.session.set('ped', JSON.stringify(c)); };
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  const n = () => (ST.tipo === 'plan' ? C.almuerzos_plan : 1);
-  const base = () => (ST.tipo === 'prueba' ? C.precio_prueba : C.precio_actual);
+  const cant = () => Math.max(1, Math.min(60, parseInt(ST.cantidad, 10) || 1));
+  const n = () => (ST.tipo === 'plan' ? C.almuerzos_plan : cant());
+  const base = () => (ST.tipo === 'prueba' ? C.precio_prueba * cant() : C.precio_actual);
+  const resumenPedido = () => (ST.tipo === 'plan' ? 'Plan mensual · ' + n() + ' almuerzos' : cant() === 1 ? '1 almuerzo suelto' : cant() + ' almuerzos sueltos');
   const dv = () => (ST.modalidad === 'delivery' && ST.lat != null ? EA.delivery(C, ST.lat, ST.lng) : null);
   const extra = () => { const d = dv(); return d && d.extra ? (C.delivery_cobro === 'por_entrega' ? d.extra * n() : d.extra) : 0; };
   const total = () => base() + extra();
@@ -29,7 +31,7 @@
     const t = $('#tot'); if (ST.hecho || ST.paso < 1) { t.className = 'tot'; return; }
     const d = dv(), ex = extra();
     t.className = 'tot on';
-    t.innerHTML = '<div class="fila"><span>' + (ST.tipo === 'plan' ? 'Plan mensual · ' + n() + ' almuerzos' : '1 almuerzo de prueba') + '</span></div><div class="fila" style="margin-top:6px"><b>' + money(total(), ex > 0 && total() % 1 !== 0) + '</b></div><small>IVA incluido' +
+    t.innerHTML = '<div class="fila"><span>' + resumenPedido() + '</span></div><div class="fila" style="margin-top:6px"><b>' + money(total(), ex > 0 && total() % 1 !== 0) + '</b></div><small>IVA incluido' +
       (ST.modalidad === 'delivery' ? (d && d.pendiente ? ' · delivery por confirmar' : ex ? ' · incluye delivery extra ' + money(ex, true) : ' · delivery incluido') : '') + '</small>';
   }
 
@@ -38,10 +40,11 @@
   V[1] = () => {
     const dias = EA.laborables(C, desde(), 8); if (!ST.inicio || !dias.includes(ST.inicio)) ST.inicio = dias[0];
     const op = (id, ic, t, d, pr, s) => '<button type="button" class="opt' + (ST.tipo === id ? ' on' : '') + '" role="radio" aria-checked="' + (ST.tipo === id) + '" data-tipo="' + id + '"><span class="oi">' + icon(ic) + '</span><span><b>' + t + '</b><small>' + d + '</small></span><span class="pr">' + pr + (s ? '<s>' + s + '</s>' : '') + '</span></button>';
-    return '<h1>¿Qué quieres pedir?</h1><p class="sub">Un solo plan. Si prefieres conocernos primero, reserva un día de prueba.</p><div class="opts" role="radiogroup" aria-label="Tipo de pedido">' +
+    return '<h1>¿Qué quieres pedir?</h1><p class="sub">Plan mensual, o almuerzos sueltos sin suscripción: tú eliges cuántos.</p><div class="opts" role="radiogroup" aria-label="Tipo de pedido">' +
       op('plan', 'leaf', 'Plan mensual', C.almuerzos_plan + ' almuerzos, de lunes a viernes · empieza desde el ' + EA.fechaCorta(desde()) + (C.en_lanzamiento ? ' · lanzamiento hasta el ' + EA.fechaCorta(C.lanzamiento_hasta) : ''), money(C.precio_actual), C.en_lanzamiento ? money(C.precio_plan) : '') +
-      op('prueba', 'clock', 'Probar 1 día', 'Un almuerzo para conocernos · confirma hasta las ' + (C.prueba_corte_hora == null ? 11 : C.prueba_corte_hora) + ':00 y puede ser hoy', money(C.precio_prueba), '') + '</div>' +
-      '<label class="f" style="margin-top:18px"><span>' + (ST.tipo === 'plan' ? 'Primer almuerzo' : 'Día del almuerzo') + '</span><select class="inp" id="inicio">' + dias.map((d) => '<option value="' + d + '"' + (ST.inicio === d ? ' selected' : '') + '>' + cap(EA.fechaLarga(d)) + '</option>').join('') + '</select></label>' +
+      op('prueba', 'clock', 'Almuerzos sueltos', 'Sin suscripción, cada uno a ' + money(C.precio_prueba) + ': elige cuántos, desde 1 · confirma hasta las ' + (C.prueba_corte_hora == null ? 11 : C.prueba_corte_hora) + ':00 y puede ser hoy', money(C.precio_prueba), '') + '</div>' +
+      (ST.tipo === 'prueba' ? '<div class="cant"><span>¿Cuántos almuerzos?</span><div class="cant-c"><button type="button" class="mini" data-q="-1" aria-label="Uno menos">−</button><input class="inp" id="cantidad" type="number" inputmode="numeric" min="1" max="60" value="' + cant() + '" aria-label="Cantidad de almuerzos"><button type="button" class="mini" data-q="1" aria-label="Uno más">+</button></div><small class="hint">' + cant() + ' × ' + money(C.precio_prueba) + ' = <b>' + money(C.precio_prueba * cant()) + '</b>. Se entregan en días laborables seguidos desde la fecha que elijas.</small></div>' : '') +
+      '<label class="f" style="margin-top:18px"><span>' + (ST.tipo === 'plan' ? 'Primer almuerzo' : cant() > 1 ? 'Primer día' : 'Día del almuerzo') + '</span><select class="inp" id="inicio">' + dias.map((d) => '<option value="' + d + '"' + (ST.inicio === d ? ' selected' : '') + '>' + cap(EA.fechaLarga(d)) + '</option>').join('') + '</select></label>' +
       '<p class="hint" style="margin-top:8px">Los feriados se saltan. Precios con IVA incluido. Puedes cancelar en cualquier momento.</p>';
   };
 
@@ -104,7 +107,7 @@
     const modTxt = { local: 'Comer en el local', retiro: 'Retiro en el local', delivery: 'Delivery' }[ST.modalidad];
     return '<h1>¿Cómo vas a pagar?</h1><p class="sub">Tu pedido queda reservado y lo confirmamos cuando recibamos el pago.</p><div class="opts" role="radiogroup" aria-label="Método de pago">' +
       op('transferencia', 'bank', 'Transferencia', 'Te mostramos los datos al terminar') + op('payphone', 'card', 'Tarjeta', 'Te enviamos un link de pago por WhatsApp') + '</div>' +
-      '<h2>Resumen</h2><div class="rev"><div><span>Pedido</span><b>' + (ST.tipo === 'plan' ? 'Plan mensual · ' + n() + ' almuerzos' : '1 almuerzo de prueba') + '</b></div><div><span>Primer almuerzo</span><b>' + cap(EA.fechaLarga(ST.inicio)) + '</b></div>' +
+      '<h2>Resumen</h2><div class="rev"><div><span>Pedido</span><b>' + resumenPedido() + '</b></div><div><span>Primer almuerzo</span><b>' + cap(EA.fechaLarga(ST.inicio)) + '</b></div>' +
       '<div><span>Recibes</span><b>' + modTxt + (ST.modalidad === 'delivery' ? ' · ' + esc(ST.direccion) : '') + '</b></div><div><span>Total</span><b>' + money(total(), total() % 1 !== 0) + ' (IVA incl.)</b></div></div>';
   };
 
@@ -152,12 +155,13 @@
 
   $('#paso').addEventListener('click', (e) => {
     const t = e.target; let b;
-    if ((b = t.closest('[data-tipo]'))) { leer(); ST.tipo = b.dataset.tipo; render(); }
+    if ((b = t.closest('[data-q]'))) { leer(); ST.cantidad = Math.max(1, Math.min(60, cant() + (+b.dataset.q))); render(); }
+    else if ((b = t.closest('[data-tipo]'))) { leer(); ST.tipo = b.dataset.tipo; render(); }
     else if ((b = t.closest('[data-mod]'))) { leer(); ST.modalidad = b.dataset.mod; render(); }
     else if ((b = t.closest('[data-pago]'))) { ST.metodo = b.dataset.pago; render(); }
   });
   $('#paso').addEventListener('input', () => { clearTimeout(EA._sv); EA._sv = setTimeout(() => { const pin = ST.pin; leer(); ST.pin = pin; save(); }, 300); });
-  $('#paso').addEventListener('change', (e) => { if (e.target.id === 'inicio') { ST.inicio = e.target.value; save(); } });
+  $('#paso').addEventListener('change', (e) => { if (e.target.id === 'inicio') { ST.inicio = e.target.value; save(); } if (e.target.id === 'cantidad') { ST.cantidad = parseInt(e.target.value, 10) || 1; ST.cantidad = cant(); render(); } });
   $('#atras').addEventListener('click', () => { leer(); if (ST.paso > 1) ir(ST.paso - 1); });
   $('#sig').addEventListener('click', async () => {
     if (!valida()) return;
@@ -167,7 +171,7 @@
     await EA.busy(btn, async () => {
       const u = EA.fuente();
       try {
-        const r = await EA.rpc('pedido_crear', { p: { nombre: ST.nombre, telefono: ST.telefono, pin: ST.pin, email: ST.email || null, tipo: ST.tipo, modalidad: ST.modalidad, direccion: ST.direccion, referencia: ST.referencia, lat: ST.lat, lng: ST.lng,
+        const r = await EA.rpc('pedido_crear', { p: { nombre: ST.nombre, telefono: ST.telefono, pin: ST.pin, email: ST.email || null, tipo: ST.tipo, cantidad: ST.tipo === 'prueba' ? cant() : undefined, modalidad: ST.modalidad, direccion: ST.direccion, referencia: ST.referencia, lat: ST.lat, lng: ST.lng,
           metodo_pago: ST.metodo, inicio: ST.inicio, ventana: ST.ventana || null, notas: ST.notas || null, fuente: u.fuente, campana: u.campana, sesion: EA.sid() } });
         if (r && r.error) { EA.toast(EA.msg({ code: r.error })); if (r.error === 'pin_incorrecto') ir(3); return; }
         listo(r);

@@ -160,3 +160,5 @@ body.pg { padding-bottom: 0; } .pie { padding-bottom: 90px; }
 .cta-final::before { content: ""; position: absolute; right: -30px; bottom: -40px; width: 240px; aspect-ratio: 434 / 654; background: url(/assets/img/arte/hojas-inf.webp) no-repeat center / contain; opacity: .9; pointer-events: none; }
 .cta-final .wrap { position: relative; z-index: 1; }
 @media (min-width: 760px) { .cta-final::before { width: 380px; right: 4%; } }
+
+.rs-avg { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 1rem; } .rs-avg b { font: 900 2.2rem/1 var(--f-display); color: var(--acai); } .rs-avg span { color: var(--texto-2); font-size: .9rem; }

@@ -35,6 +35,9 @@
     credenciales_invalidas: 'Datos incorrectos. Revísalos e inténtalo de nuevo.',
     demasiados_intentos: 'Demasiados intentos. Espera 15 minutos o escríbenos por WhatsApp.',
     aforo_lleno: 'Comer en el local ya está lleno uno de esos días (cupo máximo). Elige retiro o delivery, o escríbenos por WhatsApp.',
+    estrellas_invalidas: 'Elige de 1 a 5 estrellas.',
+    resena_corta: 'Cuéntanos un poco más (mínimo 10 letras).',
+    sin_pedidos: 'Para dejar una reseña necesitas haber hecho un pedido.',
     demasiados_pedidos: 'Ya hiciste varios pedidos seguidos. Escríbenos por WhatsApp para ayudarte.',
     direccion_requerida: 'Escribe tu dirección de entrega.',
     ubicacion_requerida: 'Marca tu ubicación en el mapa.',
@@ -103,6 +106,7 @@
     const viejo = () => { const t = document.createElement('textarea'); t.value = v; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) { EA.toast('No se pudo copiar'); } t.remove(); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(ok, viejo); else viejo();
   });
+  EA.estrellas = (n) => '<span class="stars" role="img" aria-label="' + n + ' de 5 estrellas">' + [1, 2, 3, 4, 5].map((i) => '<i class="' + (i <= n ? 'on' : '') + '">★</i>').join('') + '</span>';
   EA.wa = (cfg, texto) => 'https://wa.me/' + cfg.whatsapp + (texto ? '?text=' + encodeURIComponent(texto) : '');
   EA.laborables = (cfg, desde, n) => { const out = [], fer = new Set(cfg.feriados || []); let d = desde; while (out.length < n) { const w = EA.dow(d); if (w >= 1 && w <= 5 && !fer.has(d)) out.push(d); d = EA.addDias(d, 1); } return out; };
 

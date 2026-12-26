@@ -15,6 +15,7 @@
     { id: 'menu', t: 'Menú', ic: 'leaf', r: ['admin'] },
     { sep: 'Crecimiento' },
     { id: 'marketing', t: 'Marketing', ic: 'funnel', r: ['admin', 'marketing'] },
+    { id: 'resenas', t: 'Reseñas', ic: 'star', r: ['admin', 'marketing'] },
     { id: 'finanzas', t: 'Finanzas', ic: 'coins', r: ['admin'] },
     { sep: 'Administración' },
     { id: 'ajustes', t: 'Ajustes', ic: 'gear', r: ['admin'] },

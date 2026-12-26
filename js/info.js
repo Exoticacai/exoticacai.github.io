@@ -67,7 +67,7 @@
       '<a class="btn btn-verde" href="/pedir.html" data-ev="cta_plan">Pedir mi plan ' + icon('arrow', 'go') + '</a></div>' +
       tile('', 'leaf', 'Almuerzo saludable', 'Uno cada día laborable') + tile('', 'bag', 'Envase incluido', 'Sin costo extra') + tile('', 'truck', 'Delivery incluido', 'Hasta ' + r + ' km del local') +
       tile('', 'search', 'Menú abierto', 'Míralo antes de pedir') + tile('', 'edit', 'Cuidamos lo importante', 'Alergias o enfermedades: nos cuentas al pedir') +
-      '<div class="tile prueba-t rv"><span class="lz p">Para probar</span><b>1 almuerzo por ' + money(c.precio_prueba) + '</b><small>Conócenos sin compromiso. Envase y delivery hasta ' + r + ' km incluidos.</small><a class="btn btn-ghost btn-sm" href="/pedir.html?plan=prueba" data-ev="cta_prueba">Probar 1 día</a></div>';
+      '<div class="tile prueba-t rv"><span class="lz p">Sin suscripción</span><b>Almuerzos sueltos a ' + money(c.precio_prueba) + ' c/u</b><small>Pide desde 1 hasta los que quieras, sin compromiso. Envase y delivery hasta ' + r + ' km incluidos.</small><a class="btn btn-ghost btn-sm" href="/pedir.html?plan=prueba" data-ev="cta_prueba">Pedir sueltos</a></div>';
 
     /* Calendario interactivo: 4 semanas x 5 días */
     const dn = ['L', 'M', 'X', 'J', 'V'], wk = Math.ceil((n + 1) / 5);
@@ -111,12 +111,13 @@
     const eq = [['leo', 'Leo', 'Nutricionista', 'Cuida que cada menú sea balanceado y variado.'], ['nicolas', 'Nicolás', 'Chef y dueño', 'Cocina cada plato con ingredientes frescos.']];
     $('#team').innerHTML = eq.map((p) => '<div class="cd tm rv"><div class="av"><span>' + p[1][0] + '</span><img src="/assets/img/equipo/' + p[0] + '.jpg" alt="' + p[1] + '" loading="lazy" onerror="this.remove()"></div><div><h3>' + p[1] + '</h3><b>' + p[2] + '</b><p>' + p[3] + '</p></div></div>').join('');
 
-    /* Testimonios: solo aparecen si hay reales en /data/testimonios.json */
-    fetch('/data/testimonios.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).then((t) => {
-      if (!Array.isArray(t) || !t.length) return;
-      $('#testi-l').innerHTML = t.slice(0, 6).map((x) => '<figure class="cd qt rv"><blockquote>“' + esc(x.texto) + '”</blockquote><figcaption>' + esc(x.nombre) + (x.detalle ? ' · ' + esc(x.detalle) : '') + '</figcaption></figure>').join('');
-      $('#testi').hidden = false; reveal();
-    }).catch(() => {});
+    /* Reseñas reales de clientes (visibles para todos) */
+    EA.rpc('resenas_publicas', { p_limite: 6 }).then((r) => {
+      const L = r.lista || [];
+      $('#testi-r').innerHTML = L.length ? '<p class="rs-avg"><b>' + String(r.promedio).replace('.', ',') + '</b> ' + EA.estrellas(Math.round(r.promedio)) + ' <span>' + r.total + (r.total === 1 ? ' reseña' : ' reseñas') + '</span></p>' : '<p class="hint">Aún no hay reseñas. Si ya probaste Exotic Açaí, ¡sé la primera persona en dejar la tuya!</p>';
+      $('#testi-l').innerHTML = L.map((x) => '<figure class="cd qt rv"><div>' + EA.estrellas(x.estrellas) + '</div><blockquote>“' + esc(x.texto) + '”</blockquote><figcaption>' + esc(x.nombre) + '</figcaption></figure>').join('');
+      reveal();
+    }).catch(() => { const t = $('#testi'); if (t) t.hidden = true; });
 
     /* Pasos */
     const pasos = [['search', 'Mira el menú', 'Está abierto en la página principal: ves el plato de cada día y sus ingredientes.'], ['bag', 'Arma tu pedido', 'Plan mensual o un día de prueba, y cómo lo recibes.'],

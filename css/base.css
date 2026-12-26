@@ -103,3 +103,7 @@ textarea.inp { min-height: 84px; resize: vertical; }
 .cu-f small{display:block;font-size:.74rem;opacity:.65}.cu-f b{font-size:.98rem;word-break:break-all}
 .cp{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1.5px solid var(--acai,#483469);border-radius:999px;background:#fff;color:var(--acai,#483469);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
 .cp .ic{width:16px;height:16px}.cp.ok{background:var(--verde,#82AB5F);border-color:var(--verde,#82AB5F);color:#fff}
+
+/* Estrellas de reseñas */
+.stars { color: #E0A400; letter-spacing: 2px; font-size: 1.05rem; white-space: nowrap; } .stars i { font-style: normal; color: #D9D2E6; } .stars i.on { color: #E0A400; }
+.star-pick { display: flex; gap: 6px; } .star-pick button { border: 0; background: none; font-size: 2.2rem; line-height: 1; color: #D9D2E6; cursor: pointer; padding: 2px 4px; } .star-pick button.on { color: #E0A400; }

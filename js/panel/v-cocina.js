@@ -2,34 +2,58 @@
 (function () {
   'use strict';
   const P = PANEL, { $, $$, esc, icon } = EA;
-  const MOD = { delivery: ['Delivery', 'truck'], retiro: ['Retiro en el local', 'bag'], local: ['Comen en el local', 'store'] };
+  const MOD = { delivery: ['Delivery', 'truck', 'Delivery'], retiro: ['Retiro en el local', 'bag', 'Retiro'], local: ['Comen en el local', 'store', 'Local'] };
   const MOTIVOS = ['vencimiento', 'sobrante de producción', 'error de preparación', 'devolución de cliente', 'daño en transporte'], UNID = { ingrediente: 'kg', plato: 'porción', empaque: 'u' };
 
   async function dia(el) {
-    const fer = new Set(P.C.feriados || []); let f = P.C.hoy;
+    const fer = new Set(P.C.feriados || []); let f = P.C.hoy, r = null, filtro = 'todos', vista = 'pend', q = '';
     const lab = (iso) => { const w = EA.dow(iso); return w >= 1 && w <= 5 && !fer.has(iso); };
     const paso = (iso, d) => { let x = EA.addDias(iso, d); while (!lab(x)) x = EA.addDias(x, d); return x; };
     if (!lab(f)) f = paso(f, 1);
-    async function draw() {
-      const r = await P.call('admin_cocina', { p_fecha: f }), t = r.totales, notas = r.entregas.filter((e) => e.notas);
-      const grupos = ['delivery', 'retiro', 'local'].map((m) => [m, r.entregas.filter((e) => e.modalidad === m)]).filter((g) => g[1].length);
-      el.innerHTML = '<div class="fechas no-print"><button class="mini" id="ant" aria-label="Día anterior">' + icon('back') + '</button><h2>' + P.cap(EA.fechaLarga(f)) + (f === P.C.hoy ? ' · hoy' : '') + '</h2><button class="mini" id="sig" aria-label="Día siguiente">' + icon('arrow') + '</button><button class="mini" id="hoy">Hoy</button><button class="mini" id="imp">' + icon('printer') + ' Imprimir</button></div>' +
-        '<div class="cd">' + (r.plato ? '<div class="plato-h"><img src="' + esc(r.plato.foto || '/assets/img/logo.webp') + '" alt=""><div><h3 style="margin:0 0 6px">' + esc(r.plato.nombre) + '</h3><div class="ings">' + (r.plato.ingredientes || []).map((i) => '<span>' + esc(i) + '</span>').join('') + '</div></div></div>' : '<p class="vacio">No hay plato asignado a este día. Asígnalo en Menú.</p>') + '</div>' +
-        '<div class="kpis">' + P.kpi('Almuerzos a preparar', t.total, '', t.entregados + ' ya entregados') + P.kpi('Delivery', t.delivery) + P.kpi('Retiro', t.retiro) + P.kpi('En el local', t.local) + '</div>' +
-        '<div class="cd pedido-grande"><div class="cd-h"><div><h3>Pedido grande del día</h3><p>Lo que cocina debe preparar hoy, junto.</p></div></div>' +
-          '<div class="pg-grid"><div class="pg-n"><b>' + t.total + '</b><span>almuerzos</span></div>' + grupos.map(([m, L]) => '<div class="pg-n"><b>' + L.length + '</b><span>' + icon(MOD[m][1]) + ' ' + MOD[m][0] + '</span></div>').join('') + '</div>' +
-          (r.plato ? '<p class="hint" style="margin-top:10px"><b>' + t.total + ' × ' + esc(r.plato.nombre) + '</b></p>' : '') +
-          (r.aforo_local ? '<p class="hint">Cupo en el local: <b>' + t.local + ' de ' + r.aforo_local + '</b>' + (t.local >= r.aforo_local ? ' · lleno' : '') + '</p>' : '') +
-          (notas.length ? '<h4 class="sem" style="margin-top:12px">' + icon('info') + ' Recomendaciones importantes (' + notas.length + ')</h4>' + notas.map((e) => '<div class="nota-c"><b>' + esc(e.nombre) + '</b> · <small>' + esc(e.codigo) + ' · ' + MOD[e.modalidad][0] + '</small><p>' + esc(e.notas) + '</p></div>').join('') : '<p class="hint" style="margin-top:10px">Sin recomendaciones especiales hoy.</p>') + '</div>' +
-        '<div class="cd"><div class="cd-h"><div><h3>Entregas · ' + t.entregados + ' de ' + t.total + ' listas</h3></div></div><div class="bar v" style="margin-bottom:6px"><i style="width:' + (t.total ? (t.entregados / t.total) * 100 : 0) + '%"></i></div>' +
-        (grupos.length ? grupos.map(([m, L]) => '<p class="sem">' + icon(MOD[m][1]) + ' ' + MOD[m][0] + ' · ' + L.length + '</p>' + L.map((e) => '<div class="item"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div><b>' + esc(e.nombre) + '</b> ' + (e.estado_pago !== 'pagado' ? '<span class="st">pago pendiente</span>' : '') + '<br><small>' + esc(e.codigo) + (e.ventana ? ' · ' + esc(e.ventana) : '') + '</small></div>' +
-          '<button class="mini no-print ' + (e.estado === 'entregado' ? 'ok' : '') + '" data-ent="' + e.id + '" data-e="' + e.estado + '">' + (e.estado === 'entregado' ? icon('check') + ' Entregado' : 'Marcar entregado') + '</button></div>' +
-          (m === 'delivery' ? '<small>' + icon('pin') + ' ' + esc(e.direccion || '') + (e.referencia ? ' · ' + esc(e.referencia) : '') + (e.distancia_km != null ? ' · ' + (+e.distancia_km).toFixed(1) + ' km' : '') + (e.lat != null ? ' · <a class="no-print" href="https://www.google.com/maps?q=' + e.lat + ',' + e.lng + '" target="_blank" rel="noopener">ver mapa</a>' : '') + '</small>' : '') +
-          (e.notas ? '<div class="nota-c"><small>Recomendación:</small> ' + esc(e.notas) + '</div>' : '') + '<div class="row no-print"><a class="mini" target="_blank" rel="noopener" href="' + P.wa(e.telefono) + '">' + icon('wa') + ' ' + esc(e.telefono) + '</a></div></div>').join('')).join('') : '<p class="vacio">No hay entregas este día.</p>') + '</div>';
-      $('#ant').onclick = () => { f = paso(f, -1); draw().catch(P.fail); }; $('#sig').onclick = () => { f = paso(f, 1); draw().catch(P.fail); }; $('#hoy').onclick = () => { f = lab(P.C.hoy) ? P.C.hoy : paso(P.C.hoy, 1); draw().catch(P.fail); }; $('#imp').onclick = () => window.print();
-      $$('[data-ent]').forEach((b) => (b.onclick = () => EA.busy(b, async () => { try { await P.call('admin_entrega', { p_entrega: b.dataset.ent, p_estado: b.dataset.e === 'entregado' ? 'programado' : 'entregado' }); await draw(); } catch (e) { P.fail(e); } })));
+    const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cuenta = () => { const A = r.entregas, c = { total: A.length, hechas: A.filter((e) => e.estado === 'entregado').length }; ['delivery', 'retiro', 'local'].forEach((m) => { c[m] = A.filter((e) => e.modalidad === m).length; c[m + '_p'] = A.filter((e) => e.modalidad === m && e.estado !== 'entregado').length; }); return c; };
+
+    async function cargaDia() { r = await P.call('admin_cocina', { p_fecha: f }); draw(); }
+
+    function tarjeta(e, n) {
+      const hecho = e.estado === 'entregado', m = MOD[e.modalidad];
+      return '<article class="ec ' + e.modalidad + (hecho ? ' hecho' : '') + '" data-id="' + e.id + '"><div class="ec-n">' + (e.modalidad === 'delivery' && !hecho && n ? n : icon(hecho ? 'check' : m[1])) + '</div><div class="ec-b">' +
+        '<div class="ec-t"><b>' + esc(e.nombre) + '</b><span class="ec-m">' + icon(m[1]) + ' ' + m[2] + '</span></div>' +
+        '<div class="ec-s"><span>' + esc(e.codigo) + '</span>' + (e.ventana ? '<span class="ec-v">' + icon('clock') + ' ' + esc(e.ventana) + '</span>' : '') + (e.estado_pago !== 'pagado' ? '<span class="ec-p">pago pendiente</span>' : '<span class="ec-ok">pagado</span>') + '</div>' +
+        (e.modalidad === 'delivery' ? '<div class="ec-d">' + icon('pin') + '<span>' + esc(e.direccion || 'Sin dirección') + (e.referencia ? ' · ' + esc(e.referencia) : '') + (e.distancia_km != null ? ' · <b>' + (+e.distancia_km).toFixed(1) + ' km</b>' : '') + '</span></div>' : '') +
+        (e.notas ? '<div class="nota-c"><small>Recomendación del cliente</small><p>' + esc(e.notas) + '</p></div>' : '') +
+        '<div class="ec-a no-print"><a class="mini" target="_blank" rel="noopener" href="' + P.wa(e.telefono) + '">' + icon('wa') + ' WhatsApp</a>' + (e.modalidad === 'delivery' && e.lat != null ? '<a class="mini" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + e.lat + ',' + e.lng + '">' + icon('pin') + ' Mapa</a>' : '') +
+        '<button class="ec-go ' + (hecho ? 'deshacer' : '') + '" data-ent="' + e.id + '" data-e="' + e.estado + '">' + (hecho ? 'Deshacer' : icon('check') + ' Entregado') + '</button></div></div></article>';
     }
-    await draw();
+
+    function draw() {
+      const c = cuenta(), pct = c.total ? Math.round((c.hechas / c.total) * 100) : 0, t = r.totales;
+      const notas = r.entregas.filter((e) => e.notas), pend = r.entregas.filter((e) => e.estado !== 'entregado');
+      let L = r.entregas.filter((e) => (vista === 'pend' ? e.estado !== 'entregado' : e.estado === 'entregado') && (filtro === 'todos' || e.modalidad === filtro));
+      if (q) L = L.filter((e) => norm(e.nombre + ' ' + e.codigo + ' ' + (e.direccion || '')).includes(norm(q)));
+      const grupos = ['delivery', 'retiro', 'local'].map((m) => [m, L.filter((e) => e.modalidad === m)]).filter((g) => g[1].length);
+      const chip = (id, txt, n) => '<button class="fc' + (filtro === id ? ' on' : '') + '" data-f="' + id + '">' + txt + ' <b>' + n + '</b></button>';
+      el.innerHTML = '<div class="fechas no-print"><button class="mini" id="ant" aria-label="Día anterior">' + icon('back') + '</button><h2>' + P.cap(EA.fechaLarga(f)) + (f === P.C.hoy ? ' · hoy' : '') + '</h2><button class="mini" id="sig" aria-label="Día siguiente">' + icon('arrow') + '</button><button class="mini" id="hoy">Hoy</button><button class="mini" id="imp">' + icon('printer') + ' Imprimir</button></div>' +
+        '<div class="cc-top"><div class="cd cc-plato">' + (r.plato ? '<img src="' + esc(r.plato.foto || '/assets/img/logo.webp') + '" alt=""><div><p class="kl">Plato del día</p><h3>' + esc(r.plato.nombre) + '</h3><div class="ings">' + (r.plato.ingredientes || []).map((i) => '<span>' + esc(i) + '</span>').join('') + '</div></div>' : '<p class="vacio" style="grid-column:1/-1">No hay plato asignado a este día. Asígnalo en Menú.</p>') + '</div>' +
+        '<div class="cd cc-prog"><div class="ring" style="--p:' + pct + '"><b>' + pct + '%</b></div><div><p class="kl">Entregas</p><h3>' + c.hechas + ' de ' + c.total + '</h3><small class="hint">' + (c.total - c.hechas) + ' por entregar</small>' +
+        (r.aforo_local ? '<div class="cupo"><div class="t"><span>Cupo del local</span><b>' + c.local + '/' + r.aforo_local + '</b></div><div class="bar ' + (c.local >= r.aforo_local ? 'lleno' : 'v') + '"><i style="width:' + Math.min(100, (c.local / r.aforo_local) * 100) + '%"></i></div></div>' : '') + '</div></div></div>' +
+        '<details class="cd pgd" ' + (notas.length ? 'open' : '') + '><summary><span><b>Pedido grande del día</b><small>' + c.total + ' almuerzos' + (r.plato ? ' de ' + esc(r.plato.nombre) : '') + '</small></span>' + (notas.length ? '<span class="st">' + notas.length + (notas.length === 1 ? ' recomendación' : ' recomendaciones') + '</span>' : '') + '</summary>' +
+        '<div class="pg-grid">' + [['Total', c.total, 'pot'], ['Delivery', c.delivery, 'truck'], ['Retiro', c.retiro, 'bag'], ['En el local', c.local, 'store']].map((x) => '<div class="pg-n"><b>' + x[1] + '</b><span>' + icon(x[2]) + ' ' + x[0] + '</span></div>').join('') + '</div>' +
+        (notas.length ? '<h4 class="sem" style="margin-top:14px">' + icon('info') + ' Recomendaciones importantes</h4>' + notas.map((e) => '<div class="nota-c"><b>' + esc(e.nombre) + '</b> · <small>' + esc(e.codigo) + ' · ' + MOD[e.modalidad][0] + '</small><p>' + esc(e.notas) + '</p></div>').join('') : '<p class="hint" style="margin-top:12px">Sin recomendaciones especiales hoy.</p>') + '</details>' +
+        '<div class="cd cc-lista"><div class="cc-tools no-print"><div class="fcs">' + chip('todos', 'Todos', c.total) + chip('delivery', 'Delivery', c.delivery) + chip('retiro', 'Retiro', c.retiro) + chip('local', 'Local', c.local) + '</div>' +
+        '<input class="inp" id="bq" type="search" placeholder="Buscar nombre, código o dirección" value="' + esc(q) + '"><div class="tabs"><button class="tab" data-v="pend" aria-selected="' + (vista === 'pend') + '">Por entregar (' + pend.length + ')</button><button class="tab" data-v="hechas" aria-selected="' + (vista === 'hechas') + '">Entregadas (' + c.hechas + ')</button></div></div>' +
+        (grupos.length ? grupos.map(([m, A]) => '<p class="sem">' + icon(MOD[m][1]) + ' ' + MOD[m][0] + ' · ' + A.length + (m === 'delivery' && vista === 'pend' ? ' <small style="text-transform:none;letter-spacing:0;font-weight:600">ordenadas de la más cerca a la más lejos</small>' : '') + '</p><div class="ec-l">' + A.map((e, i) => tarjeta(e, i + 1)).join('') + '</div>').join('') :
+          '<p class="vacio">' + (c.total ? (vista === 'pend' ? '¡Todo entregado! 🎉' : 'Aún no hay entregas marcadas.') : 'No hay entregas este día.') + '</p>') + '</div>';
+      $('#ant').onclick = () => { f = paso(f, -1); cargaDia().catch(P.fail); }; $('#sig').onclick = () => { f = paso(f, 1); cargaDia().catch(P.fail); }; $('#hoy').onclick = () => { f = lab(P.C.hoy) ? P.C.hoy : paso(P.C.hoy, 1); cargaDia().catch(P.fail); }; $('#imp').onclick = () => window.print();
+      $$('[data-f]').forEach((b) => (b.onclick = () => { filtro = b.dataset.f; draw(); }));
+      $$('[data-v]').forEach((b) => (b.onclick = () => { vista = b.dataset.v; draw(); }));
+      const bq = $('#bq'); bq.oninput = () => { q = bq.value; const pos = bq.selectionStart; draw(); const n2 = $('#bq'); n2.focus(); n2.setSelectionRange(pos, pos); };
+      $$('[data-ent]').forEach((b) => (b.onclick = () => EA.busy(b, async () => {
+        const nuevo = b.dataset.e === 'entregado' ? 'programado' : 'entregado';
+        try { await P.call('admin_entrega', { p_entrega: b.dataset.ent, p_estado: nuevo }); const e = r.entregas.find((x) => x.id === b.dataset.ent); if (e) e.estado = nuevo; EA.toast(nuevo === 'entregado' ? 'Marcado como entregado' : 'Devuelto a por entregar'); draw(); } catch (er) { P.fail(er); }
+      })));
+    }
+    await cargaDia();
   }
 
   async function mermas(el) {

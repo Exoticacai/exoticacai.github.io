@@ -24,6 +24,7 @@
     $('#app').innerHTML = '<p class="hint">Cargando tu menú…</p>';
     try { R = await EA.rpc('cliente_resumen', { p_token: token() }); } catch (e) { if (e.code === 'sesion_invalida') { EA.session.set('ctok', ''); return entrada(); } $('#app').innerHTML = '<div class="card"><p>' + esc(EA.msg(e)) + '</p></div>'; return; }
     $('#salir').hidden = false; idx = Math.min(idx, Math.max(0, R.pedidos.length - 1)); pintar();
+    if (location.hash === '#resena') { const el = $('#resena'); if (el) el.scrollIntoView({ block: 'center' }); }
   }
   const ahora = () => new Date(R.config.ahora);
   const fd = (iso) => { const [y, m, d] = iso.split('-').map(Number); return [y, m - 1, d]; };
@@ -38,7 +39,7 @@
     let h = '';
     if (R.pedidos.length > 1) h += '<div class="tabs">' + R.pedidos.map((x, i) => '<button class="tab" aria-selected="' + (i === idx) + '" data-ped="' + i + '">' + esc(x.codigo) + '</button>').join('') + '</div>';
     h += '<section class="resumen"><div class="pills"><span class="pill ' + (p.estado === 'activo' ? 'v' : 'n') + '">' + esc(p.estado) + '</span><span class="pill ' + (p.estado_pago === 'pagado' ? 'v' : '') + '">' + pagoTxt + '</span></div><h1>Hola, ' + esc(R.cliente.nombre.split(' ')[0]) + '</h1>' +
-      '<div class="meta"><div><span>Pedido</span><b>' + esc(p.codigo) + ' · ' + (p.tipo === 'plan' ? 'Plan mensual' : 'Día de prueba') + '</b></div><div><span>Total</span><b>' + money(p.total, p.total % 1 !== 0) + '</b></div><div><span>Recibes</span><b>' + modTxt + (p.direccion ? ' · ' + esc(p.direccion) : '') + '</b></div><div><span>Almuerzos</span><b>' + hechas + ' de ' + p.almuerzos + ' entregados · ' + prog + ' por venir</b></div></div>' +
+      '<div class="meta"><div><span>Pedido</span><b>' + esc(p.codigo) + ' · ' + (p.tipo === 'plan' ? 'Plan mensual' : 'Almuerzos sueltos') + '</b></div><div><span>Total</span><b>' + money(p.total, p.total % 1 !== 0) + '</b></div><div><span>Recibes</span><b>' + modTxt + (p.direccion ? ' · ' + esc(p.direccion) : '') + '</b></div><div><span>Almuerzos</span><b>' + hechas + ' de ' + p.almuerzos + ' entregados · ' + prog + ' por venir</b></div></div>' +
       '<div class="barra"><i style="width:' + Math.round((hechas / Math.max(1, p.almuerzos)) * 100) + '%"></i></div></section>';
     if (p.estado_pago === 'pendiente' && p.estado === 'activo') {
       const tx = R.config.transferencia || {}, hay = EA.cuentas(tx).length > 0, esT = p.metodo_pago === 'transferencia';
@@ -47,6 +48,7 @@
     }
     if (p.delivery_pendiente) h += '<section class="pago"><b>Delivery por confirmar</b><span>Te confirmamos por WhatsApp el costo de tu ubicación.</span></section>';
     if (p.estado === 'activo') h += '<section class="pago notas"><b>Recomendaciones para cocina</b><span>' + (p.notas ? esc(p.notas) : 'Sin recomendaciones. Si debemos tener en cuenta algo muy importante (alergias, enfermedades), escríbelo aquí.') + '</span><button class="mini" id="notas" style="justify-self:start">' + (p.notas ? 'Editar' : 'Agregar') + ' recomendaciones</button></section>';
+    h += '<section class="pago resena" id="resena"><b>Tu reseña</b><span>Cuéntanos cómo te va. Tu reseña la podrá ver cualquier persona en la página, con tu nombre y la inicial de tu apellido.</span><button class="mini" id="rsn" style="justify-self:start">' + icon('star') + ' Dejar o editar mi reseña</button></section>';
     let sem = '';
     es.forEach((e) => {
       const w = lunes(e.fecha); if (w !== sem) { sem = w; h += '<p class="sem">Semana del ' + EA.fechaCorta(w) + '</p>'; }
@@ -76,7 +78,14 @@
   document.addEventListener('click', (ev) => {
     if (!R) return; const t = ev.target, p = R.pedidos[idx]; let b;
     if ((b = t.closest('[data-ped]'))) { idx = +b.dataset.ped; pintar(); }
-    else if ((b = t.closest('#notas'))) {
+    else if ((b = t.closest('#rsn'))) {
+      EA.rpc('resena_mia', { p_token: token() }).catch(() => null).then((mia) => {
+        let est = (mia && mia.estrellas) || 0;
+        const m = EA.modal('Tu reseña', '<p class="hint" style="margin-bottom:10px">Es pública: la ve cualquier persona.</p><div class="star-pick" id="sp">' + [1, 2, 3, 4, 5].map((i) => '<button type="button" data-s="' + i + '" class="' + (i <= est ? 'on' : '') + '" aria-label="' + i + ' estrellas">★</button>').join('') + '</div><textarea class="inp" id="rt" rows="5" maxlength="400" style="margin-top:10px" placeholder="¿Qué te pareció la comida, el servicio, la entrega?">' + esc((mia && mia.texto) || '') + '</textarea><div class="fila fin"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button><button class="btn btn-acai btn-sm" id="gs">Publicar</button></div>');
+        m.el.querySelector('#sp').onclick = (x) => { const bt = x.target.closest('[data-s]'); if (!bt) return; est = +bt.dataset.s; m.el.querySelectorAll('#sp button').forEach((q) => q.classList.toggle('on', +q.dataset.s <= est)); };
+        m.el.querySelector('#gs').onclick = async (x) => { if (await accion('resena_crear', { p_estrellas: est, p_texto: m.el.querySelector('#rt').value }, '¡Gracias! Tu reseña ya es pública', x.currentTarget)) m.close(); };
+      });
+    } else if ((b = t.closest('#notas'))) {
       const m = EA.modal('Recomendaciones para cocina', '<p class="hint" style="margin-bottom:12px">Si debemos tener en cuenta algo muy importante para la preparación de tu almuerzo, alergias o enfermedades, descríbelo aquí.</p><textarea class="inp" id="nt" rows="5" maxlength="300">' + esc(p.notas || '') + '</textarea><div class="fila fin"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button><button class="btn btn-acai btn-sm" id="gs">Guardar</button></div>');
       m.el.querySelector('#gs').onclick = async (x) => { if (await accion('cliente_notas', { p_pedido: p.id, p_notas: m.el.querySelector('#nt').value }, 'Guardado', x.currentTarget)) m.close(); };
     } else if ((b = t.closest('[data-mod]'))) {
