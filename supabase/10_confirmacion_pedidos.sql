@@ -1,0 +1,4 @@
+-- 10 · Confirmación de pedidos y alerta de pedidos nuevos.
+-- pedidos.confirmado_en (null = nuevo, sin confirmar); admin_pedidos devuelve ventana y confirmado_en;
+-- admin_pedido_confirmar(token, id) marca confirmado; admin_pendientes(token) devuelve cuántos hay sin confirmar (la usa la alerta del panel cada 40 s).
+-- Aplicado como migración exoticacai_10_confirmacion_pedidos.

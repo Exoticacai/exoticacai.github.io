@@ -109,3 +109,9 @@ table.tb2 { width: 100%; border-collapse: collapse; font-size: .88rem; min-width
 .ec-a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .ec-go { margin-left: auto; min-height: 46px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--hoja); color: #fff; font: 800 .95rem var(--f-sans); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; } .ec-go .ic { width: 18px; height: 18px; } .ec-go.deshacer { background: #fff; color: var(--acai); border: 1.5px solid var(--acai-200); min-height: 38px; font-size: .82rem; }
 @media (max-width: 520px) { .ec-go { flex: 1 0 100%; justify-content: center; margin-left: 0; } .cc-plato { grid-template-columns: 76px 1fr; } .cc-plato img { width: 76px; height: 76px; } }
 @media print { .ec { break-inside: avoid; } .ec-go { display: none; } }
+
+/* Alerta y confirmación de pedidos */
+.nav a .nb { margin-left: auto; background: #e0a400; color: #2b1f42; border-radius: 999px; font-size: .72rem; font-weight: 800; padding: 2px 8px; min-width: 22px; text-align: center; }
+.item.nuevo { background: #fff9e6; border-left: 4px solid #e0a400; padding-left: 12px; border-radius: 10px; }
+.st.nv { background: #e0a400; color: #2b1f42; }
+.mini.conf { background: var(--hoja); border-color: var(--hoja); color: #fff; } .mini.conf:hover { background: var(--hoja); filter: brightness(.95); }

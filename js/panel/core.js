@@ -102,6 +102,25 @@
       catch (e) { $('#ce', m.el).textContent = EA.msg(e); $('#ce', m.el).classList.add('on'); } });
   };
   const items = () => NAV.filter((n) => n.sep || n.r.includes(P.ME.rol)).filter((n, i, a) => !n.sep || (a[i + 1] && !a[i + 1].sep));
+  /* Alerta de pedidos nuevos (sin confirmar): insignia en el menú, título de la pestaña, aviso y sonido. */
+  let vigTimer = null, vigPrev = null;
+  P.vigila = { ahora: () => {}, parar: () => { clearInterval(vigTimer); vigTimer = null; vigPrev = null; document.title = document.title.replace(/^\(\d+\) /, ''); } };
+  function vigilar() {
+    if (!['admin', 'ventas'].includes(P.ME.rol)) return;
+    const pitido = () => { try { const A = window.AudioContext || window.webkitAudioContext, c = new A(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.25, c.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.5); o.start(); o.stop(c.currentTime + 0.55); } catch (e) { /* sin sonido */ } };
+    const tick = async () => {
+      if (document.hidden || !P.T()) return;
+      try {
+        const r = await P.call('admin_pendientes'), n = r.nuevos;
+        const a = $('#nav a[data-s="pedidos"]'); if (a) { let b = a.querySelector('.nb'); if (n > 0) { if (!b) { b = document.createElement('span'); b.className = 'nb'; a.appendChild(b); } b.textContent = n; } else if (b) b.remove(); }
+        document.title = (n > 0 ? '(' + n + ') ' : '') + document.title.replace(/^\(\d+\) /, '');
+        if (vigPrev !== null && n > vigPrev && r.lista.length) { const x = r.lista[0]; EA.toast('Nuevo pedido: ' + x.nombre + ' · ' + EA.money(x.total) + '. Confírmalo por WhatsApp desde Pedidos.'); pitido(); if (location.hash === '#/pedidos') P.recargar(); }
+        vigPrev = n;
+      } catch (e) { /* sin conexión: reintenta en el próximo ciclo */ }
+    };
+    P.vigila.ahora = tick; tick(); clearInterval(vigTimer); vigTimer = setInterval(tick, 40000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+  }
   async function boot() {
     if (!P.T()) return login();
     try { P.ME = await P.call('staff_yo'); P.C = await EA.config(); } catch (e) { return P.fail(e); }
@@ -111,8 +130,8 @@
       '<div class="sb-foot"><div class="yo"><span class="av">' + esc(P.ME.nombre.charAt(0).toUpperCase()) + '</span><span><b>' + esc(P.ME.nombre) + '</b><small>' + P.ROL[P.ME.rol] + '</small></span></div><a href="/" target="_blank" rel="noopener">' + icon('home') + ' Ver el sitio</a><button id="clave">' + icon('lock') + ' Cambiar contraseña</button><button id="salir">' + icon('logout') + ' Salir</button></div></aside><div class="scrim" id="scrim"></div>' +
       '<div class="main"><header class="tb"><div class="tb-in"><button class="icon-btn burger" id="burger" aria-label="Abrir menú">' + icon('menu') + '</button><h1 id="ttl"></h1><span class="fecha">' + P.cap(EA.fechaLarga(P.C.hoy)) + '</span></div></header><main class="content" id="vista"></main></div></div>';
     const sb = $('#sb'); $('#burger').onclick = () => sb.classList.add('open'); $('#scrim').onclick = () => sb.classList.remove('open'); $('#nav').onclick = () => sb.classList.remove('open');
-    $('#salir').onclick = () => { EA.session.set('stok', ''); P.kill(); login(); }; $('#clave').onclick = () => { sb.classList.remove('open'); P.cambiarClave(false); };
-    window.onhashchange = ruta; ruta(); if (P.ME.debe_cambiar) P.cambiarClave(true);
+    $('#salir').onclick = () => { EA.session.set('stok', ''); P.kill(); P.vigila.parar(); login(); }; $('#clave').onclick = () => { sb.classList.remove('open'); P.cambiarClave(false); };
+    window.onhashchange = ruta; ruta(); vigilar(); if (P.ME.debe_cambiar) P.cambiarClave(true);
   }
   function ruta() {
     const nav = items().filter((n) => !n.sep); let id = location.hash.replace('#/', '').split('?')[0];
