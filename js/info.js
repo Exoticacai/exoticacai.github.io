@@ -19,6 +19,7 @@
     EA.waFab(c);
     const n = c.almuerzos_plan, r = c.radio_incluido_km, lanz = c.en_lanzamiento, rg = c.rangos || [];
     const por = c.delivery_cobro === 'mensual' ? ' al mes' : ' por entrega';
+    const dOn = c.delivery_activo !== false;
     const ahorro = Math.round((c.precio_prueba * n - c.precio_actual) * 100) / 100;
     let quedan = null; if (lanz && c.lanzamiento_hasta) { quedan = Math.round((new Date(c.lanzamiento_hasta + 'T12:00:00') - new Date(c.hoy + 'T12:00:00')) / 864e5); if (quedan < 0) quedan = null; }
 
@@ -30,8 +31,9 @@
     const modos = [
       { id: 'local', ic: 'store', t: 'En el local', d: 'Come aquí, recién servido.', det: () => '<h3>' + icon('store') + ' Come en el local</h3><p>Ven a ' + esc(c.direccion) + (c.horario_local ? '.<br><b>Horario:</b> ' + esc(c.horario_local) : '') + '</p><ul class="mini"><li>' + icon('check') + 'Sin costo extra</li><li>' + icon('check') + 'Cupo limitado: máximo ' + (c.aforo_local || 8) + ' almuerzos por día</li></ul>' },
       { id: 'retiro', ic: 'bag', t: 'Para retirar', d: 'Pasa y llévatelo.', det: () => '<h3>' + icon('bag') + ' Retira tu almuerzo</h3><p>Pasa por el local, lo tenemos listo en nuestro envase.</p><ul class="mini"><li>' + icon('check') + 'Envase nuestro, ya incluido</li><li>' + icon('check') + 'No usamos envases traídos de casa</li><li>' + icon('check') + 'Sin costo extra</li></ul>' },
-      { id: 'delivery', ic: 'truck', t: 'Delivery', d: 'Te lo llevamos.', det: () => deliveryHTML() }];
+      { id: 'delivery', ic: 'truck', t: 'Delivery', d: dOn ? 'Te lo llevamos.' : 'Suspendido por ahora.', det: () => deliveryHTML() }];
     function deliveryHTML() {
+      if (!dOn) return '<h3>' + icon('truck') + ' Delivery suspendido</h3><p>Por la escasez de gasolina en la ciudad, por ahora no hacemos entregas a domicilio. Puedes <b>comer en el local</b> o <b>retirar tu almuerzo</b>, con envase incluido. Te avisaremos cuando volvamos a llevarlo a tu casa.</p>';
       const max = rg.length ? rg[rg.length - 1].hasta_km : Math.max(r + 4, 6);
       return '<h3>' + icon('truck') + ' Te lo llevamos</h3><p>Hasta <b>' + r + ' km</b> del local va incluido. Más lejos, se suma un costo según la distancia en línea recta.</p>' +
         '<div class="sim"><div class="sim-top"><span>Mi casa está a</span><output id="km-out">' + r + ' km</output></div>' +
@@ -65,9 +67,9 @@
       '<p>' + n + ' almuerzos · lunes a viernes · IVA incluido</p>' + (quedan != null ? '<div class="cuenta">' + icon('clock') + (quedan === 0 ? 'Último día' : 'Quedan <b>' + quedan + '</b> ' + (quedan === 1 ? 'día' : 'días')) + ' al precio de lanzamiento</div>' : '') +
       (ahorro > 0 ? '<div class="ahorro">Ahorras ' + money(ahorro) + ' vs. pedir ' + n + ' almuerzos sueltos</div>' : '') +
       '<a class="btn btn-verde" href="/pedir.html" data-ev="cta_plan">Pedir mi plan ' + icon('arrow', 'go') + '</a></div>' +
-      tile('', 'leaf', 'Almuerzo saludable', 'Uno cada día laborable') + tile('', 'bag', 'Envase incluido', 'Sin costo extra') + tile('', 'truck', 'Delivery incluido', 'Hasta ' + r + ' km del local') +
+      tile('', 'leaf', 'Almuerzo saludable', 'Uno cada día laborable') + tile('', 'bag', 'Envase incluido', 'Sin costo extra') + (dOn ? tile('', 'truck', 'Delivery incluido', 'Hasta ' + r + ' km del local') : tile('', 'truck', 'Delivery suspendido', 'Por ahora: en el local o retiro')) +
       tile('', 'search', 'Menú abierto', 'Míralo antes de pedir') + tile('', 'edit', 'Cuidamos lo importante', 'Alergias o enfermedades: nos cuentas al pedir') +
-      '<div class="tile prueba-t rv"><span class="lz p">Sin suscripción</span><b>Almuerzos sueltos a ' + money(c.precio_prueba) + ' c/u</b><small>Pide desde 1 hasta los que quieras, sin compromiso. Envase y delivery hasta ' + r + ' km incluidos.</small><a class="btn btn-ghost btn-sm" href="/pedir.html?plan=prueba" data-ev="cta_prueba">Pedir sueltos</a></div>';
+      '<div class="tile prueba-t rv"><span class="lz p">Sin suscripción</span><b>Almuerzos sueltos a ' + money(c.precio_prueba) + ' c/u</b><small>Pide desde 1 hasta los que quieras, sin compromiso. ' + (dOn ? 'Envase y delivery hasta ' + r + ' km incluidos.' : 'Envase incluido, en el local o para retirar.') + '</small><a class="btn btn-ghost btn-sm" href="/pedir.html?plan=prueba" data-ev="cta_prueba">Pedir sueltos</a></div>';
 
     /* Calendario interactivo: 4 semanas x 5 días */
     const dn = ['L', 'M', 'X', 'J', 'V'], wk = Math.ceil((n + 1) / 5);
@@ -105,7 +107,7 @@
     $('#vs').innerHTML = '<div class="cd vs-bars rv"><div class="vb"><div class="vb-h"><span>Pidiendo ' + n + ' veces suelto</span><b>' + money(suelto) + '</b></div><div class="vb-t"><i style="--w:100%" class="g"></i></div></div>' +
       '<div class="vb"><div class="vb-h"><span>Plan mensual</span><b>' + money(c.precio_actual) + '</b></div><div class="vb-t"><i style="--w:' + (suelto > c.precio_actual ? pct : 100) + '%" class="v"></i></div></div>' +
       (ahorro > 0 ? '<p class="vs-a">Ahorras <b>' + money(ahorro) + '</b> y te olvidas de pedir cada día.</p>' : '<p class="vs-a">Te olvidas de pedir cada día.</p>') + '</div>' +
-      '<div class="cd vs-l rv"><ul><li>' + icon('check') + '<span><b>Pides una sola vez</b> y tienes ' + n + ' almuerzos resueltos.</span></li><li>' + icon('check') + '<span><b>Envase incluido</b> y delivery hasta ' + r + ' km.</span></li><li>' + icon('check') + '<span><b>Tú mandas:</b> omite un día o cambia cómo lo recibes cuando quieras.</span></li><li>' + icon('check') + '<span><b>Sin permanencia:</b> cancelas cuando quieras.</span></li></ul></div>';
+      '<div class="cd vs-l rv"><ul><li>' + icon('check') + '<span><b>Pides una sola vez</b> y tienes ' + n + ' almuerzos resueltos.</span></li><li>' + icon('check') + '<span><b>Envase incluido</b>' + (dOn ? ' y delivery hasta ' + r + ' km.' : ' en el local o para retirar.') + '</span></li><li>' + icon('check') + '<span><b>Tú mandas:</b> omite un día o cambia cómo lo recibes cuando quieras.</span></li><li>' + icon('check') + '<span><b>Sin permanencia:</b> cancelas cuando quieras.</span></li></ul></div>';
 
     /* Equipo */
     const eq = [['leo', 'Leo', 'Nutricionista', 'Cuida que cada menú sea balanceado y variado.'], ['nicolas', 'Nicolás', 'Chef y dueño', 'Cocina cada plato con ingredientes frescos.']];
@@ -135,7 +137,7 @@
     const faq = [['¿Cómo pago?', 'Por transferencia o con tarjeta: te enviamos un link de pago por WhatsApp. Los precios incluyen IVA.'],
       ['¿Entregan en feriados?', 'No. Tus ' + n + ' almuerzos se reparten solo en días laborables y los feriados se saltan.'],
       ['¿Y si tengo una alergia?', 'Descríbela en la caja de recomendaciones al final del pedido (o desde Mi menú) y cocina la verá junto a tu pedido. Nuestra cocina maneja varios ingredientes, así que no podemos asegurar ausencia total de trazas.'],
-      ['¿A qué zonas llegan?', 'Entregamos en Ambato. Hasta ' + r + ' km del local el delivery va incluido; más lejos se suma un costo según la distancia. Si estás muy lejos, escríbenos y lo vemos.'],
+      dOn ? ['¿A qué zonas llegan?', 'Entregamos en Ambato. Hasta ' + r + ' km del local el delivery va incluido; más lejos se suma un costo según la distancia. Si estás muy lejos, escríbenos y lo vemos.'] : ['¿Hacen delivery?', 'Por la escasez de gasolina en la ciudad, por ahora no hacemos entregas a domicilio. Puedes comer en el local o retirar tu almuerzo, con envase incluido. Cuando volvamos a las entregas lo avisaremos aquí.'],
       ['¿Cuándo empiezo?', 'El plan mensual empieza desde el ' + EA.fechaLarga(c.plan_inicio_min || c.hoy) + '. El almuerzo de prueba de un día lo confirmas hasta las ' + (c.prueba_corte_hora == null ? 11 : c.prueba_corte_hora) + ':00 y puede ser el mismo día.'],
       ['¿Cómo entro a Mi menú?', 'Con tu número de WhatsApp y el PIN de 4 dígitos que creas solo la primera vez, al hacer tu primer pedido. Sirve para identificar tu suscripción.']];
     let q = 0;

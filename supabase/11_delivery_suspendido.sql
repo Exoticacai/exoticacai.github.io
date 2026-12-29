@@ -1,0 +1,3 @@
+-- 11 · Suspensión del delivery: config.delivery_activo (false = solo local y retiro).
+-- config_publica lo expone; pedido_crear y cliente_modalidad rechazan 'delivery' con 'delivery_suspendido'; admin_config_guardar lo guarda (Ajustes › Delivery).
+-- Aplicado como migración exoticacai_11_delivery_suspendido.
