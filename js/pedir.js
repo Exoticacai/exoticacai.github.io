@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { $, $$, esc, money, icon } = EA, Q = new URLSearchParams(location.search), KEY = 'ea_ped';
-  let C = null, mapa = null;
+  let C = null, mapa = null, FULL = [];
   const ST = { paso: 1, tipo: Q.get('plan') === 'prueba' ? 'prueba' : 'plan', inicio: '', modalidad: '', direccion: '', referencia: '', lat: null, lng: null, ventana: '', nombre: '', telefono: '', pin: '', email: '', metodo: '', notas: '', cantidad: 1, hecho: null };
   try { const g = JSON.parse(EA.session.get('ped') || '{}'); Object.keys(g).forEach((k) => { if (!['pin', 'hecho'].includes(k) && k in ST) ST[k] = g[k]; }); if (Q.get('plan')) ST.tipo = Q.get('plan') === 'prueba' ? 'prueba' : 'plan'; } catch (e) { /* sin estado previo */ }
   const save = () => { const c = Object.assign({}, ST); delete c.pin; delete c.hecho; EA.session.set('ped', JSON.stringify(c)); };
@@ -21,6 +21,9 @@
     if (ST.tipo === 'plan') return C.plan_inicio_min && C.plan_inicio_min > man ? C.plan_inicio_min : man;
     return w >= 1 && w <= 5 && !fer && hora < (C.prueba_corte_hora == null ? 11 : C.prueba_corte_hora) ? C.hoy : man;
   }
+  /* Comer en el local: se cierra si algún día de su plan ya llegó al aforo. */
+  const aforo = () => C.aforo_local || 8;
+  const localLleno = () => { const f = new Set(FULL); return EA.laborables(C, ST.inicio, n()).some((d) => f.has(d)); };
   const PASOS = ['Plan', 'Entrega', 'Tus datos', 'Pago', 'Último paso'];
 
   function renderProg() {
@@ -51,10 +54,12 @@
   /* ───── paso 2: entrega ───── */
   V[2] = () => {
     const dOn = C.delivery_activo !== false; if (!dOn && ST.modalidad === 'delivery') ST.modalidad = '';
+    const lleno = localLleno(); if (lleno && ST.modalidad === 'local') ST.modalidad = '';
+    const off = (ic, t, d) => '<div class="opt off" aria-disabled="true"><span class="oi">' + icon(ic) + '</span><span><b>' + t + '</b><small>' + d + '</small></span><span></span></div>';
     const op = (id, ic, t, d) => '<button type="button" class="opt' + (ST.modalidad === id ? ' on' : '') + '" role="radio" aria-checked="' + (ST.modalidad === id) + '" data-mod="' + id + '"><span class="oi">' + icon(ic) + '</span><span><b>' + t + '</b><small>' + d + '</small></span><span></span></button>';
     return '<h1>¿Cómo lo recibes?</h1><p class="sub">Lo eliges una vez. Si tienes una emergencia, podrás cambiar un día desde Mi menú.</p><div class="opts" role="radiogroup" aria-label="Modalidad">' +
-      op('local', 'store', 'Comer en el local', esc(C.direccion) + ' · cupo limitado: ' + (C.aforo_local || 8) + ' almuerzos por día') + op('retiro', 'bag', 'Retirar en el local', 'Te lo llevas en nuestro envase (ya incluido). No podemos usar envases propios.') + (dOn ? op('delivery', 'truck', 'Delivery', 'Incluido hasta ' + C.radio_incluido_km + ' km del local') : '<div class="opt off" aria-disabled="true"><span class="oi">' + icon('truck') + '</span><span><b>Delivery · suspendido</b><small>Por la escasez de gasolina no hacemos entregas a domicilio por ahora. Elige comer en el local o retirar.</small></span><span></span></div>') + '</div>' +
-      (ST.modalidad === 'local' ? '<div class="aviso2">' + icon('info') + '<span>Comer en el local tiene cupo de ' + (C.aforo_local || 8) + ' almuerzos por día. Si el día se llena, te avisamos para que elijas retiro o delivery.</span></div>' : '') +
+      (lleno ? off('store', 'Comer en el local · cupos llenos', 'Ya están ocupados los ' + aforo() + ' lugares de esos días. Puedes retirar tu almuerzo.') : op('local', 'store', 'Comer en el local', esc(C.direccion) + ' · aforo de ' + aforo() + ' personas')) + op('retiro', 'bag', 'Retirar en el local', 'Te lo llevas en nuestro envase (ya incluido). No podemos usar envases propios.') + (dOn ? op('delivery', 'truck', 'Delivery', 'Incluido hasta ' + C.radio_incluido_km + ' km del local') : off('truck', 'Delivery · cupos llenos', 'Por ahora no hay cupos disponibles para delivery. Elige retirar o comer en el local.')) + '</div>' +
+      (ST.modalidad === 'local' ? '<div class="aviso2">' + icon('info') + '<span>El local tiene un aforo de ' + aforo() + ' personas por día. Cuando se completan, este botón se cierra y puedes elegir retirar.</span></div>' : '') +
       (ST.modalidad === 'retiro' ? '<div class="aviso2">' + icon('bag') + '<span>El almuerzo se entrega en nuestro envase, que ya está incluido en el precio. Por higiene no podemos usar envases que traigas de casa.</span></div>' : '') +
       (ST.modalidad === 'delivery' ? '<h2>Tu ubicación</h2><p class="hint">Toca el mapa o arrastra el punto. Calculamos la distancia en línea recta desde el local.</p><div id="mapa" role="application" aria-label="Mapa para marcar tu ubicación"></div>' +
         '<div class="mapa-acc"><button type="button" class="btn btn-ghost btn-sm" id="geo">' + icon('pin') + ' Usar mi ubicación</button></div><div id="dist"></div>' +
@@ -151,6 +156,7 @@
   }
   async function ir(p) {
     ST.paso = p;
+    if (p === 2) { try { FULL = await EA.rpc('aforo_lleno', { p_desde: ST.inicio, p_dias: 70 }); if (!Array.isArray(FULL)) FULL = []; } catch (e) { FULL = []; } }
     render(); scrollTo({ top: 0, behavior: 'smooth' });
   }
 

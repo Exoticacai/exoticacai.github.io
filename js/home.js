@@ -12,7 +12,7 @@
   let auto = !reduce, hoyStr = '';
   const FOTO = (d) => esc(d.foto || '/assets/img/logo.webp');
   function pintaPrecio(c) {
-    $('#precio').innerHTML = 'Plan mensual de ' + c.almuerzos_plan + ' almuerzos, lunes a viernes · desde ' + money(c.precio_actual) + ' · IVA incluido' + (c.delivery_activo === false ? ' · delivery suspendido por ahora' : '') + ' · <a href="/mi-menu.html">Mi menú</a> · <a class="by33r" href="https://33rec.github.io/?utm_source=exotic-acai" target="_blank" rel="noopener" style="--by33r-color:#82AB5F"><span>powered by</span> <b>33r</b></a>';
+    $('#precio').innerHTML = 'Plan mensual de ' + c.almuerzos_plan + ' almuerzos, lunes a viernes · desde ' + money(c.precio_actual) + ' · IVA incluido' + (c.delivery_activo === false ? ' · delivery: cupos llenos' : '') + ' · <a href="/mi-menu.html">Mi menú</a> · <a class="by33r" href="https://33rec.github.io/?utm_source=exotic-acai" target="_blank" rel="noopener" style="--by33r-color:#82AB5F"><span>powered by</span> <b>33r</b></a>';
     EA.rpc('resenas_publicas', { p_limite: 1 }).then((r) => { const k = $('#precio .by33r'); if (r && r.total > 0 && k) k.insertAdjacentHTML('beforebegin', '<a href="/resenas.html">★ ' + String(r.promedio).replace('.', ',') + ' (' + r.total + ' reseñas)</a> · '); }).catch(() => {});
   }
   function pintaDias(hoy) {

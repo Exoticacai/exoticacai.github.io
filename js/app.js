@@ -35,7 +35,7 @@
     credenciales_invalidas: 'Datos incorrectos. Revísalos e inténtalo de nuevo.',
     demasiados_intentos: 'Demasiados intentos. Espera 15 minutos o escríbenos por WhatsApp.',
     aforo_lleno: 'Comer en el local ya está lleno uno de esos días (cupo máximo). Elige retiro o delivery, o escríbenos por WhatsApp.',
-    delivery_suspendido: 'El delivery está suspendido por el momento (escasez de gasolina). Elige comer en el local o retirar.',
+    delivery_suspendido: 'El delivery tiene los cupos llenos por ahora. Elige retirar o comer en el local.',
     estrellas_invalidas: 'Elige de 1 a 5 estrellas.',
     resena_corta: 'Cuéntanos un poco más (mínimo 10 letras).',
     sin_pedidos: 'Para dejar una reseña necesitas haber hecho un pedido.',
